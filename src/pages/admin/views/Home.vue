@@ -94,7 +94,7 @@
     font-weight: 400;
     height: 100%;
     -webkit-font-smoothing: antialiased;
-    background-color: #EDECEC;
+    background-color: var(--bg-primary);
     overflow-y: scroll;
     min-width: 1000px;
   }
@@ -109,7 +109,9 @@
     padding-right: 30px;
     line-height: 50px;
     height: 50px;
-    background: #F9FAFC;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-primary);
     .screen-full {
       margin-right: 8px;
     }
@@ -125,6 +127,7 @@
     margin: 15px;
     text-align: center;
     font-size: small;
+    color: var(--text-secondary);
   }
 
   @keyframes fadeInUp {

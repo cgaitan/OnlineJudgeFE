@@ -618,15 +618,16 @@
     }
     .add-samples {
       width: 100%;
-      background-color: #fff;
-      border: 1px dashed #aaa;
+      background-color: var(--bg-secondary);
+      border: 1px dashed var(--border-color);
       outline: none;
       cursor: pointer;
-      color: #666;
+      color: var(--text-secondary);
       height: 35px;
       font-size: 14px;
       &:hover {
-        background-color: #f9fafc;
+        background-color: var(--bg-tertiary);
+        color: var(--text-primary);
       }
       i {
         margin-right: 10px;

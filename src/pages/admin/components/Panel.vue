@@ -39,33 +39,38 @@
 <style scoped lang="less">
   .panel {
     margin-bottom: 20px;
-    background-color: #fff;
+    background-color: var(--bg-secondary);
     border: 1px solid transparent;
     border-radius: 4px;
-    box-shadow: 0 1px 1px rgba(0, 0, 0, .05);
+    box-shadow: 0 1px 1px var(--shadow-light);
+    transition: box-shadow 0.3s ease;
+    
     &.small {
       max-width: 830px;
       min-width: 700px;
       margin-left: 20px;
       margin-top: 10px;
     }
+    
     header {
       position: relative;
       z-index: 10;
+      
       > .title {
         margin: 0;
-        color: #333;
-        border-color: #ddd;
+        color: var(--text-primary);
+        border-color: var(--border-color);
         font-size: 18px;
         font-weight: 300;
         letter-spacing: 0.025em;
         height: 60px;
         line-height: 45px;
         padding: 10px 15px;
-        border-bottom: 1px solid #eee;
+        border-bottom: 1px solid var(--border-color);
         border-top-left-radius: 3px;
         border-top-right-radius: 3px;
       }
+      
       > .header_right {
         position: absolute;
         top: 50%;
@@ -73,8 +78,10 @@
         transform: translate(0, -50%);
       }
     }
+    
     .body {
       padding: 15px;
+      color: var(--text-primary);
     }
   }
 </style>

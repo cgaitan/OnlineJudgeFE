@@ -1,35 +1,31 @@
+// vue-i18n instance shared by both apps. Languages are declared in
+// ./languages.js; this file only assembles their messages.
+//
+// Message layout per locale:
+//   m.*          our strings, oj/<locale>.js and admin/<locale>.js merged
+//   i.*, el.*    iView and Element UI built-in strings
 import Vue from 'vue'
 import VueI18n from 'vue-i18n'
-// ivew UI
-import ivenUS from 'iview/dist/locale/en-US'
-import ivzhCN from 'iview/dist/locale/zh-CN'
-import ivzhTW from 'iview/dist/locale/zh-TW'
-// element UI
-import elenUS from 'element-ui/lib/locale/lang/en'
-import elzhCN from 'element-ui/lib/locale/lang/zh-CN'
-import elzhTW from 'element-ui/lib/locale/lang/zh-TW'
+import { languages, DEFAULT_LOCALE } from './languages'
 
 Vue.use(VueI18n)
 
-const languages = [
-  {value: 'en-US', label: 'English', iv: ivenUS, el: elenUS},
-  {value: 'zh-CN', label: '简体中文', iv: ivzhCN, el: elzhCN},
-  {value: 'zh-TW', label: '繁體中文', iv: ivzhTW, el: elzhTW}
-]
-const messages = {}
-
-// combine admin and oj
-for (let lang of languages) {
-  let locale = lang.value
-  let m = require(`./oj/${locale}`).m
-  Object.assign(m, require(`./admin/${locale}`).m)
-  let ui = Object.assign(lang.iv, lang.el)
-  messages[locale] = Object.assign({m: m}, ui)
+function buildMessages (lang) {
+  const m = Object.assign({},
+    require(`./oj/${lang.value}`).m,
+    require(`./admin/${lang.value}`).m)
+  return Object.assign({m}, lang.iview, lang.element)
 }
-// load language packages
+
+const messages = {}
+for (const lang of languages) {
+  messages[lang.value] = buildMessages(lang)
+}
+
 export default new VueI18n({
-  locale: 'en-US',
-  messages: messages
+  locale: DEFAULT_LOCALE,
+  fallbackLocale: DEFAULT_LOCALE,
+  messages
 })
 
-export {languages}
+export { languages, DEFAULT_LOCALE }

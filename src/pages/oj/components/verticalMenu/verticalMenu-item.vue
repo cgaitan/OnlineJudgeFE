@@ -35,24 +35,24 @@
     opacity: 1;
     /*cursor: not-allowed;*/
     pointer-events: none;
-    color: #ccc;
+    color: var(--text-disabled);
     &:hover {
       border-left: none;
-      color: #ccc;
-      background: #fff;
+      color: var(--text-disabled);
+      background: var(--bg-secondary);
     }
   }
 
   li {
-    border-bottom: 1px dashed #e9eaec;
-    color: #495060;
+    border-bottom: 1px dashed var(--border-color);
+    color: var(--text-primary);
     display: block;
     text-align: left;
     padding: 15px 20px;
     &:hover {
-      background: #f8f8f9;
-      border-left: 2px solid #5cadff;
-      color: #2d8cf0;
+      background: var(--bg-tertiary);
+      border-left: 2px solid var(--blue-hover);
+      color: var(--blue-primary);
     }
     & > .ivu-icon {
       font-size: 16px;

@@ -1,0 +1,35 @@
+# Changelog
+
+Local changes on top of upstream QingdaoU OnlineJudgeFE 2.7.6 (`44fa474`).
+Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dates are YYYY-MM-DD.
+
+## [Unreleased] - 2026-12-05
+
+### Added
+
+- **Spanish (`es-ES`)** for both apps: `src/i18n/oj/es-ES.js`, `src/i18n/admin/es-ES.js`. iView and Element UI built-in strings (pagination, date pickers, empty tables) also in Spanish.
+- **Dark mode** for the user site and the admin panel, with a VS Code "Dark+" palette. Floating sun/moon button at the bottom-right (`src/components/ThemeToggle.vue`); the choice is kept in `localStorage['oj-theme']` and applied before the first render.
+- **Theme tokens** in `src/styles/theme/tokens.less`: one set of CSS variables (`--bg-*`, `--text-*`, `--border-color`, `--blue-*`, ...) with a light and a dark value. Library overrides in `theme/iview-dark.less`, `theme/element-dark.less`, `theme/vendor.less`.
+- Theme state as a vuex module (`src/store/modules/theme.js`: getters `theme`, `isDarkTheme`; actions `toggleTheme`, `setTheme`) and `src/utils/theme.js`.
+- **Single language registry** `src/i18n/languages.js` (value, label, iView locale, Element locale). Adding a language is two files plus one entry.
+- `fallbackLocale: 'en-US'`: a key missing in a language shows English instead of `m.Key`.
+- `npm run i18n:check` (`build/check-i18n.js`, no dependencies): fails on keys used in the code but missing in English or defined twice; lists keys missing per language. Also run by the all-in-one Docker build.
+- Code editors follow the theme: admin CodeMirror switches `solarized` / `material`; the oj problem editor defaults to `material` in dark mode (the user's per-problem choice still wins).
+- Dark styles for Simditor, highlight.js (atom-one-dark colours) and for code pasted into statements with inline colours (Pygments spans are recoloured).
+- `THEMING_AND_I18N.md`: developer guide for colours and languages.
+
+### Changed
+
+- Our components take colours from the tokens instead of hard-coded values (NavBar, vertical menu, announcements, contest list, problem page, markdown, admin layout, Panel, Accordion, Login, problem editor, user page), so they need no dark-mode rules.
+- Light theme tokens follow the upstream iView colours, so light mode looks as before.
+
+### Fixed
+
+- Translation keys: `m.Add_Problem` showed raw on "Create Problem" (English had `Add_Problme`); `Problem_Submissions` was missing in every language; 6 admin keys missing in Spanish and 9 in Traditional Chinese; "Edit Problme" typo.
+- Admin: a stray breadcrumb ("PLEASE OVERIDE ME") rendered above the layout and caused a second scrollbar.
+- Dark mode: light page background, white table rows and inputs, unreadable text, white submenu hover, white +/- steppers, white Simditor toolbar, dark typed text in the editor, white "Add Sample" button and accordions, black footer text.
+
+### Removed
+
+- Font Awesome 5 CDN `<link>` injected at runtime by both entry files (unused; the admin one also ran in production).
+- `src/styles/_theme.less`, `_darkmode.less`, `_darkmode-admin.less` and `src/pages/oj/components/DarkModeToggle.vue` (replaced by the files above).

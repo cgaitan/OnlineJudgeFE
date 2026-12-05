@@ -1,5 +1,8 @@
+// Rendered problem statements and announcements (.markdown-body, see
+// common.less). Colours come from ./theme/tokens.less.
+
 h1, h2, h3, h4 {
-  color: #111111;
+  color: var(--text-primary);
   font-weight: 400;
 }
 
@@ -29,7 +32,7 @@ h5 {
 }
 
 a {
-  color: #0099ff;
+  color: var(--blue-primary);
   margin: 0;
   padding: 0;
   vertical-align: baseline;
@@ -66,15 +69,15 @@ pre {
   white-space: pre-wrap;
   margin-top: 15px;
   margin-bottom: 15px;
-  background: #f8f8f9;
-  border: 1px dashed #e9eaec;
+  background: var(--bg-code);
+  border: 1px dashed var(--border-color);
 }
 
 code {
   font-size: 90%;
   padding: 2px 5px;
   margin: 0;
-  background-color: rgba(27, 31, 35, 0.05);
+  background-color: var(--bg-tertiary);
   border-radius: 3px;
   line-height: 1.5;
 }
@@ -96,32 +99,32 @@ aside {
 }
 
 blockquote {
-  border-left: 3px solid #bbbec4;
+  border-left: 3px solid var(--border-color);
   padding-left: 10px;
   margin-top: 10px;
   margin-bottom: 10px;
-  color: #7b7b7b;
+  color: var(--text-secondary);
 }
 
 hr {
   width: 540px;
   text-align: left;
   margin: 0 auto 0 0;
-  color: #999;
+  color: var(--text-disabled);
 }
 
 table {
   border-collapse: collapse;
   margin: 1em 1em;
-  border: 1px solid #ccc;
+  border: 1px solid var(--border-color);
   thead {
-    background-color: #eee;
+    background-color: var(--bg-tertiary);
     td {
-      color: #666;
+      color: var(--text-secondary);
     }
   }
   td {
     padding: 0.5em 1em;
-    border: 1px solid #ccc;
+    border: 1px solid var(--border-color);
   }
 }

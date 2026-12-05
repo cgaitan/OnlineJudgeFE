@@ -1,0 +1,221 @@
+// Dark theme for third-party widgets used by both apps: the Simditor rich
+// text editor, highlight.js code blocks and the default CodeMirror look.
+// CodeMirror's named themes (solarized, material, monokai) are left alone;
+// the editors pick a dark one themselves when the dark theme is on.
+
+.dark-theme {
+  // Simditor (problem/announcement editors in admin)
+  .simditor {
+    background-color: var(--bg-secondary);
+    border-color: var(--border-color);
+  }
+
+  .simditor .simditor-wrapper {
+    background-color: var(--bg-primary);
+  }
+
+  .simditor .simditor-toolbar {
+    background-color: var(--bg-tertiary);
+    border-bottom-color: var(--border-color);
+
+    > ul > li > .toolbar-item {
+      color: var(--text-primary);
+
+      &:hover {
+        color: var(--blue-hover);
+      }
+
+      &.active {
+        background-color: var(--bg-input);
+        color: var(--blue-hover);
+      }
+    }
+
+    > ul > li > span.separator {
+      background-color: var(--border-color);
+    }
+
+    .toolbar-menu {
+      background-color: var(--bg-secondary);
+      border-color: var(--border-color);
+      color: var(--text-primary);
+
+      ul > li .menu-item {
+        color: var(--text-primary);
+
+        &:hover {
+          background-color: var(--bg-tertiary);
+        }
+      }
+    }
+  }
+
+  .simditor .simditor-body,
+  .simditor .simditor-body p,
+  .simditor .simditor-body li,
+  .simditor .simditor-body div {
+    background-color: transparent;
+    color: var(--text-primary);
+  }
+
+  .simditor .simditor-body {
+    background-color: var(--bg-primary);
+  }
+
+  .simditor .simditor-placeholder {
+    color: var(--text-disabled);
+  }
+
+  .simditor .simditor-body pre,
+  .simditor .simditor-body code {
+    background-color: var(--bg-tertiary);
+    color: #d4d4d4;
+  }
+
+  .simditor .simditor-body blockquote {
+    border-left-color: var(--border-color);
+    color: var(--text-secondary);
+  }
+
+  .simditor .simditor-body table td,
+  .simditor .simditor-body table th {
+    border-color: var(--border-color);
+  }
+
+  .simditor .simditor-popover {
+    background-color: var(--bg-secondary);
+    box-shadow: 0 1px 4px var(--shadow-dark);
+    color: var(--text-primary);
+  }
+
+  // highlight.js (submission details, markdown code). The app ships the
+  // atom-one-light theme; these are the atom-one-dark colours.
+  .hljs {
+    background: var(--bg-code);
+    color: #abb2bf;
+  }
+
+  .hljs-comment,
+  .hljs-quote {
+    color: #5c6370;
+    font-style: italic;
+  }
+
+  .hljs-doctag,
+  .hljs-keyword,
+  .hljs-formula {
+    color: #c678dd;
+  }
+
+  .hljs-section,
+  .hljs-name,
+  .hljs-selector-tag,
+  .hljs-deletion,
+  .hljs-subst {
+    color: #e06c75;
+  }
+
+  .hljs-literal {
+    color: #56b6c2;
+  }
+
+  .hljs-string,
+  .hljs-regexp,
+  .hljs-addition,
+  .hljs-attribute,
+  .hljs-meta-string {
+    color: #98c379;
+  }
+
+  .hljs-built_in,
+  .hljs-class .hljs-title {
+    color: #e6c07b;
+  }
+
+  .hljs-attr,
+  .hljs-variable,
+  .hljs-template-variable,
+  .hljs-type,
+  .hljs-selector-class,
+  .hljs-selector-attr,
+  .hljs-selector-pseudo,
+  .hljs-number {
+    color: #d19a66;
+  }
+
+  .hljs-symbol,
+  .hljs-bullet,
+  .hljs-link,
+  .hljs-meta,
+  .hljs-selector-id,
+  .hljs-title {
+    color: #61aeee;
+  }
+
+  // Rich text pasted from other sites (problem statements, announcements,
+  // imported problems) often carries inline colours meant for a white page,
+  // e.g. code copied with Pygments spans: style="color: rgb(0, 0, 0)".
+  // Inline styles beat stylesheets, so these rules need !important.
+  .markdown-body,
+  .simditor .simditor-body {
+    [style*="color"] {
+      color: var(--text-primary) !important;
+    }
+
+    [style*="background"]:not(img) {
+      background-color: transparent !important;
+    }
+
+    pre,
+    pre [style*="color"] {
+      color: #d4d4d4 !important;
+    }
+
+    // Pygments token classes (VS Code Dark+ colours)
+    pre {
+      .k, .kc, .kd, .kn, .kp, .kr, .kt, .ow {
+        color: #569cd6 !important;
+      }
+
+      .s, .s1, .s2, .sa, .sb, .sc, .sd, .se, .sh, .si, .sr, .ss, .sx {
+        color: #ce9178 !important;
+      }
+
+      .m, .mb, .mf, .mh, .mi, .mo, .il {
+        color: #b5cea8 !important;
+      }
+
+      .c, .c1, .ch, .cm, .cp, .cpf, .cs {
+        color: #6a9955 !important;
+        font-style: italic;
+      }
+
+      .nb, .bp, .nf, .fm {
+        color: #dcdcaa !important;
+      }
+
+      .nc, .nn, .nt {
+        color: #4ec9b0 !important;
+      }
+
+      .nv, .vc, .vg, .vi, .na {
+        color: #9cdcfe !important;
+      }
+    }
+  }
+
+  // CodeMirror without a named theme
+  .cm-s-default.CodeMirror {
+    background-color: var(--bg-code);
+    color: #d4d4d4;
+  }
+
+  .cm-s-default .CodeMirror-gutters {
+    background-color: var(--bg-secondary);
+    border-right-color: var(--border-color);
+  }
+
+  .cm-s-default .CodeMirror-cursor {
+    border-left-color: #aeafad;
+  }
+}

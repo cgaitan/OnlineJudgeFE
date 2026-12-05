@@ -136,15 +136,18 @@
     height: auto;
     width: 100%;
     z-index: 1000;
-    background-color: #fff;
-    box-shadow: 0 1px 5px 0 rgba(0, 0, 0, 0.1);
+    background-color: var(--bg-primary);
+    box-shadow: 0 1px 5px 0 var(--shadow-light);
+    transition: all 0.3s ease;
+    
     .oj-menu {
-      background: #fdfdfd;
+      background: var(--bg-secondary);
     }
 
     .logo {
       margin-left: 2%;
       margin-right: 2%;
+      color: var(--text-primary);
       font-size: 20px;
       float: left;
       line-height: 60px;
@@ -155,10 +158,12 @@
       margin-right: 30px;
       position: absolute;
       right: 10px;
+      
       &-title {
         font-size: 18px;
       }
     }
+    
     .btn-menu {
       font-size: 16px;
       float: right;

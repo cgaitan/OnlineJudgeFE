@@ -211,10 +211,10 @@
           .title {
             font-size: 18px;
             a.entry {
-              color: #495060;
+              color: var(--text-primary);
               &:hover {
-                color: #2d8cf0;
-                border-bottom: 1px solid #2d8cf0;
+                color: var(--blue-primary);
+                border-bottom: 1px solid var(--blue-primary);
               }
             }
           }

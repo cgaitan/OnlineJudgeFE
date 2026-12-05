@@ -231,7 +231,9 @@
         submitting: false,
         code: '',
         language: 'C++',
-        theme: 'solarized',
+        // Default editor theme follows the site theme; the user's choice per
+        // problem is restored from storage in beforeRouteEnter.
+        theme: this.$store.getters.isDarkTheme ? 'material' : 'solarized',
         submissionId: '',
         submitted: false,
         result: {
@@ -587,7 +589,7 @@
     ul {
       list-style-type: none;
       li {
-        border-bottom: 1px dotted #e9eaec;
+        border-bottom: 1px dotted var(--border-color);
         margin-bottom: 10px;
         p {
           display: inline-block;

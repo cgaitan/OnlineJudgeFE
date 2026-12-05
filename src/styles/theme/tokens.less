@@ -1,0 +1,52 @@
+// Design tokens shared by both apps (oj and admin).
+//
+// Components must take their colours from these variables instead of
+// hard-coding them; then light/dark (or any future theme) only changes the
+// values below. The dark theme is active when <html> has the class
+// `dark-theme`, which src/utils/theme.js sets.
+//
+// Light values follow the upstream iView look; dark values follow the
+// VS Code "Dark+" palette.
+
+:root {
+  color-scheme: light;
+
+  --bg-primary: #eee;        // page background
+  --bg-secondary: #fff;      // cards, panels, menus, popups
+  --bg-tertiary: #f8f8f9;    // table headers, toolbars, hover
+  --bg-input: #fff;          // text inputs, textareas, selects
+  --bg-code: #f8f8f9;        // <pre> blocks and code samples
+
+  --text-primary: #495060;
+  --text-secondary: #80848f;
+  --text-disabled: #bbbec4;
+
+  --border-color: #dddee1;
+  --shadow-light: rgba(0, 0, 0, 0.1);
+  --shadow-dark: rgba(0, 0, 0, 0.2);
+
+  --blue-primary: #2d8cf0;
+  --blue-hover: #5cadff;
+}
+
+.dark-theme {
+  // Makes the browser draw native scrollbars and form controls dark too
+  color-scheme: dark;
+
+  --bg-primary: #1e1e1e;
+  --bg-secondary: #252526;
+  --bg-tertiary: #2d2d30;
+  --bg-input: #3c3c3c;
+  --bg-code: #1e1e1e;
+
+  --text-primary: #cccccc;
+  --text-secondary: #9d9d9d;
+  --text-disabled: #6b6b6b;
+
+  --border-color: #3c3c3c;
+  --shadow-light: rgba(255, 255, 255, 0.04);
+  --shadow-dark: rgba(0, 0, 0, 0.5);
+
+  --blue-primary: #007acc;
+  --blue-hover: #3794ff;
+}

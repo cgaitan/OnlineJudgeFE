@@ -1,0 +1,25 @@
+// Page-level styles shared by both apps. Imported after tokens.less.
+
+html,
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+body {
+  transition: background-color 0.3s ease;
+}
+
+.dark-theme {
+  ::selection {
+    background-color: #264f78;
+  }
+
+  a {
+    color: var(--blue-hover);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    color: var(--text-primary);
+  }
+}

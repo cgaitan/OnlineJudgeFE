@@ -67,13 +67,13 @@
     margin: 180px auto;
     width: 350px;
     padding: 35px 35px 15px 35px;
-    background: #fff;
-    border: 1px solid #eaeaea;
-    box-shadow: 0 0 25px #cac6c6;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    box-shadow: 0 0 25px var(--shadow-dark);
     .title {
       margin: 0px auto 40px auto;
       text-align: center;
-      color: #505458;
+      color: var(--text-primary);
     }
     .remember {
       margin: 0px 0px 35px 0px;

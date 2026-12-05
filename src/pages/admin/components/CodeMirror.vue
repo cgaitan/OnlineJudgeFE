@@ -6,6 +6,11 @@
   import 'codemirror/mode/clike/clike.js'
   import 'codemirror/mode/python/python.js'
   import 'codemirror/theme/solarized.css'
+  import 'codemirror/theme/material.css'
+  import { mapGetters } from 'vuex'
+
+  // Editor theme follows the site theme
+  const editorTheme = dark => dark ? 'material' : 'solarized'
 
   export default {
     name: 'CodeMirror',
@@ -16,7 +21,7 @@
           mode: 'text/x-csrc',
           lineNumbers: true,
           lineWrapping: false,
-          theme: 'solarized',
+          theme: editorTheme(this.$store.getters.isDarkTheme),
           tabSize: 4,
           line: true,
           foldGutter: true,
@@ -38,11 +43,17 @@
         default: 'text/x-csrc'
       }
     },
+    computed: {
+      ...mapGetters(['isDarkTheme'])
+    },
     mounted () {
       this.currentValue = this.value
       this.$refs.editor.editor.setOption('mode', this.mode)
     },
     watch: {
+      isDarkTheme (dark) {
+        this.$refs.editor.editor.setOption('theme', editorTheme(dark))
+      },
       'value' (val) {
         if (this.currentValue !== val) {
           this.currentValue = val

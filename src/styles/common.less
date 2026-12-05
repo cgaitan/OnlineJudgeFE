@@ -1,13 +1,10 @@
-html {
-  background-color: #eee;
-}
+// Colours come from the tokens in ./theme/tokens.less (CSS variables).
 
 body {
   margin: 0;
   padding: 0;
   font-family: "Helvetica Neue", Helvetica, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "微软雅黑", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
-  background-color: #eee;
   min-width: 900px;
 }
 
@@ -34,7 +31,7 @@ body {
   top: 0;
   bottom: 0;
   left: 50%;
-  border: 1px dashed #eee;
+  border: 1px dashed var(--border-color);
 }
 
 .oj-captcha {
@@ -58,9 +55,9 @@ body {
 }
 
 a.emphasis{
-  color: #495060;
+  color: var(--text-secondary);
   &:hover {
-    color: #2d8cf0;
+    color: var(--blue-primary);
   }
 }
 
@@ -99,5 +96,3 @@ a.emphasis{
     opacity: 1;
   }
 }
-
-

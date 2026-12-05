@@ -422,7 +422,7 @@
 
 <style scoped lang="less">
   .import-user-icon {
-    color: #555555;
+    color: var(--text-secondary);
     margin-left: 4px;
   }
 

@@ -1,6 +1,7 @@
 <template>
   <div>
     <NavBar></NavBar>
+    <ThemeToggle />
     <div class="content-app">
       <transition name="fadeInUp" mode="out-in">
         <router-view></router-view>
@@ -19,11 +20,13 @@
 <script>
   import { mapActions, mapState } from 'vuex'
   import NavBar from '@oj/components/NavBar.vue'
+  import ThemeToggle from '~/ThemeToggle.vue'
 
   export default {
     name: 'app',
     components: {
-      NavBar
+      NavBar,
+      ThemeToggle
     },
     data () {
       return {

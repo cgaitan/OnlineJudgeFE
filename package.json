@@ -9,7 +9,8 @@
     "start": "npm run dev",
     "build": "node build/build.js",
     "build:dll": "webpack --config=build/webpack.dll.conf.js",
-    "lint": "eslint --ext .js,.vue src"
+    "lint": "eslint --ext .js,.vue src",
+    "i18n:check": "node build/check-i18n.js"
   },
   "dependencies": {
     "autoprefixer": "^7.1.2",
