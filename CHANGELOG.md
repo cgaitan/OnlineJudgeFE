@@ -21,6 +21,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dates are YYYY
 
 ### Changed
 
+- **Security baseline** (backend task 0006):
+  - 2FA is mandatory. The API answers `tfa-setup-required` (oj and admin send the user to Settings > Security) or `tfa-required` (login again). `SecuritySetting.vue` shows the secret for manual entry and the one-time recovery codes, and no longer offers turning 2FA off. The admin login asks for the 2FA code.
+  - Users only see their own submissions: the "Mine / All" switch is gone, the author filter is only for contest admins, sharing is gone (also the "Share submission" switch in the admin problem form and "Submission list show all" in system config).
+  - Admin: "Reset 2FA" button in the Users list (`POST admin/reset_tfa`), new "Audit Log" page (`GET admin/audit_events`).
+  - Removed upstream's Google Analytics (`vue-analytics` no longer used) and `raven-js` from the vendor dll.
 - **User types come from the backend profiles** (`OnlineJudge/account/profiles.py`, `GET /api/admin/profiles`): `User.vue` no longer hard-codes Admin / Professor / Student / Competitor; it shows the profiles the backend lists and only offers to create those in `creatable`. Users are saved with `profile`; `admin_type` and `copy_paste_enabled` are derived by the backend.
 - **Language list follows the user profile**: the problem page only offers the problem's languages that `/api/languages` allows for the logged-in user (competitors only get the ICPC languages: C, C++, Java, Python3). `utils.getLanguages()` no longer caches the list in `localStorage`, because it now depends on who is logged in.
 - **Create one user** from the admin Users page (`Create User` button, `src/pages/admin/views/general/User.vue`), backed by `POST /api/admin/create_user` (`CreateUserAPI` in `OnlineJudge/account/views/admin.py`). Super admins (Admin) can create any type; professors (Admin label, `ADMIN`) only Student and Competitor. The backend enforces the same rule.

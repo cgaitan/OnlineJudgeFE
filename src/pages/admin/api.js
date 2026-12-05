@@ -10,13 +10,18 @@ axios.defaults.xsrfCookieName = 'csrftoken'
 
 export default {
   // 登录
-  login (username, password) {
-    return ajax('login', 'post', {
-      data: {
-        username,
-        password
-      }
-    })
+  resetTFA (id) {
+    return ajax('admin/reset_tfa', 'post', {data: {id}})
+  },
+  getAuditEvents (offset, limit, filters) {
+    return ajax('admin/audit_events', 'get', {params: Object.assign({offset, limit}, filters)})
+  },
+  login (username, password, tfaCode) {
+    let data = {username, password}
+    if (tfaCode) {
+      data.tfa_code = tfaCode
+    }
+    return ajax('login', 'post', {data})
   },
   logout () {
     return ajax('logout', 'get')
@@ -332,7 +337,10 @@ function ajax (url, method, options) {
         Vue.prototype.$error(res.data.data)
         reject(res)
         // // 若后端返回为登录，则为session失效，应退出当前登录用户
-        if (res.data.data.startsWith('Please login')) {
+        if (res.data.error === 'tfa-setup-required') {
+          // 2FA is set up from the oj site (Settings > Security), then the admin panel opens
+          window.location.href = '/setting/security'
+        } else if (res.data.data.startsWith('Please login')) {
           router.push({name: 'login'})
         }
       } else {

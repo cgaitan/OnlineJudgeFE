@@ -66,15 +66,8 @@
               </el-switch>
             </el-form-item>
           </el-col>
-          <el-col :span="4">
-            <el-form-item :label="$t('m.ShareSubmission')">
-              <el-switch
-                v-model="problem.share_submission"
-                active-text=""
-                inactive-text="">
-              </el-switch>
-            </el-form-item>
-          </el-col>
+          <!-- "Share submission" removed: sharing is disabled (OnlineJudge/account/access.py) -->
+          <el-col :span="4"></el-col>
           <el-col :span="8">
             <el-form-item :label="$t('m.Tag')" :error="error.tags" required>
               <span class="tags">

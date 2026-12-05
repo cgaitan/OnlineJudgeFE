@@ -31,31 +31,37 @@
     <p class="section-title">{{$t('m.Two_Factor_Authentication')}}</p>
     <div class="mini-container setting-content">
       <Form>
+        <!-- 2FA is mandatory for every profile (OnlineJudge/account/tfa.py), so it cannot be turned off here -->
+        <Alert v-if="recoveryCodes.length"
+               type="warning"
+               class="notice">
+          <b>{{$t('m.TFA_Recovery_Codes')}}</b>
+          <p>{{$t('m.TFA_Recovery_Codes_Notice')}}</p>
+          <pre class="recovery-codes">{{recoveryCodes.join('\n')}}</pre>
+        </Alert>
         <Alert v-if="TFAOpened"
                type="success"
                class="notice"
-               showIcon>You have enabled two-factor authentication.
+               showIcon>{{$t('m.TFA_Enabled')}}
         </Alert>
-        <FormItem v-if="!TFAOpened">
-          <div class="oj-relative">
-            <img :src="qrcodeSrc" id="qr-img">
-            <Spin size="large" fix v-if="loadingQRcode"></Spin>
-          </div>
-        </FormItem>
-        <template v-if="!loadingQRcode">
-          <FormItem style="width: 250px">
-            <Input v-model="formTwoFactor.code" placeholder="Enter the code from your application"/>
+        <template v-else>
+          <Alert type="warning" class="notice" showIcon>{{$t('m.TFA_Mandatory')}}</Alert>
+          <FormItem>
+            <div class="oj-relative">
+              <img :src="qrcodeSrc" id="qr-img">
+              <Spin size="large" fix v-if="loadingQRcode"></Spin>
+            </div>
           </FormItem>
-          <Button type="primary"
-                  :loading="loadingBtn"
-                  @click="updateTFA(false)"
-                  v-if="!TFAOpened">Open TFA
-          </Button>
-          <Button type="error"
-                  :loading="loadingBtn"
-                  @click="closeTFA"
-                  v-else>Close TFA
-          </Button>
+          <p v-if="secret">{{$t('m.TFA_Scan_Or_Enter')}} <code class="tfa-secret">{{secret}}</code></p>
+          <template v-if="!loadingQRcode">
+            <FormItem style="width: 250px">
+              <Input v-model="formTwoFactor.code" :placeholder="$t('m.TFA_Enter_App_Code')"/>
+            </FormItem>
+            <Button type="primary"
+                    :loading="loadingBtn"
+                    @click="openTFA">{{$t('m.TFA_Enable')}}
+            </Button>
+          </template>
         </template>
       </Form>
     </div>
@@ -83,6 +89,8 @@
     data () {
       return {
         qrcodeSrc: '',
+        secret: '',
+        recoveryCodes: [],
         loadingQRcode: false,
         loadingBtn: false,
         formTwoFactor: {
@@ -103,7 +111,10 @@
         this.loadingQRcode = true
         api.twoFactorAuth('get').then(res => {
           this.loadingQRcode = false
-          this.qrcodeSrc = res.data.data
+          this.qrcodeSrc = res.data.data.qrcode
+          this.secret = res.data.data.secret
+        }, _ => {
+          this.loadingQRcode = false
         })
       },
       getSessions () {
@@ -133,33 +144,17 @@
           }
         })
       },
-      closeTFA () {
-        this.$Modal.confirm({
-          title: 'Confirm',
-          content: 'Two-factor Authentication is a powerful tool to protect your account, are you sure to close it?',
-          onOk: () => {
-            this.updateTFA(true)
-          }
-        })
-      },
-      updateTFA (close) {
-        let method = close === false ? 'post' : 'put'
+      openTFA () {
         this.loadingBtn = true
-        api.twoFactorAuth(method, this.formTwoFactor).then(res => {
+        api.twoFactorAuth('post', this.formTwoFactor).then(res => {
           this.loadingBtn = false
+          this.formTwoFactor.code = ''
+          // Shown once: the backend only keeps their hashes
+          this.recoveryCodes = res.data.data.recovery_codes || []
           this.getProfile()
-          if (close === true) {
-            this.getAuthImg()
-            this.formTwoFactor.code = ''
-          }
-          this.formTwoFactor.code = ''
-        }, err => {
+        }, _ => {
           this.formTwoFactor.code = ''
           this.loadingBtn = false
-          if (err.data.data.indexOf('session') > -1) {
-            this.getProfile()
-            this.getAuthImg()
-          }
         })
       }
     },
@@ -191,6 +186,19 @@
     font-size: 16px;
     margin-bottom: 20px;
     display: inline-block;
+  }
+
+  .recovery-codes {
+    font-family: monospace;
+    font-size: 16px;
+    line-height: 1.6;
+    margin-top: 8px;
+  }
+
+  .tfa-secret {
+    font-family: monospace;
+    font-size: 15px;
+    word-break: break-all;
   }
 
   .oj-relative {

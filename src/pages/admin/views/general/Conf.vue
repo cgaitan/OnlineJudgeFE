@@ -71,15 +71,9 @@
                 </el-switch>
               </el-form-item>
             </el-col>
-            <el-col :span="12">
-              <el-form-item :label="$t('m.Submission_List_Show_All')" label-width="200px">
-                <el-switch
-                  v-model="websiteConfig.submission_list_show_all"
-                  active-color="#13ce66"
-                  inactive-color="#ff4949">
-                </el-switch>
-              </el-form-item>
-            </el-col>
+            <!-- "Submission list show all" removed: users only ever see their own
+                 submissions (OnlineJudge/account/access.py); the backend ignores the option -->
+
           </el-col>
         </el-row>
       </el-form>

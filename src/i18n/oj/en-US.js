@@ -181,6 +181,13 @@ export const m = {
   // SecuritySettig
   Sessions: 'Sessions',
   Two_Factor_Authentication: 'Two Factor Authentication',
+  TFA_Mandatory: 'Two-factor authentication is mandatory: turn it on to see your submissions and results.',
+  TFA_Enabled: 'You have enabled two-factor authentication.',
+  TFA_Scan_Or_Enter: 'Scan the QR code with an authenticator app, or enter this key:',
+  TFA_Enter_App_Code: 'Enter the code from your application',
+  TFA_Enable: 'Turn on 2FA',
+  TFA_Recovery_Codes: 'Recovery codes',
+  TFA_Recovery_Codes_Notice: 'Save these codes somewhere safe. Each one works once instead of the app code, for example if you lose your phone. They will not be shown again.',
   // Login.vue
   LoginUsername: 'Username',
   LoginPassword: 'Password',

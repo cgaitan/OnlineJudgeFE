@@ -296,7 +296,13 @@ function ajax (url, method, options) {
         Vue.prototype.$error(res.data.data)
         reject(res)
         // 若后端返回为登录，则为session失效，应退出当前登录用户
-        if (res.data.data.startsWith('Please login')) {
+        if (res.data.error === 'tfa-setup-required') {
+          // Mandatory 2FA (OnlineJudge/account/tfa.py): send the user to set it up
+          if (window.location.pathname !== '/setting/security') {
+            window.location.href = '/setting/security'
+          }
+        } else if (res.data.data.startsWith('Please login')) {
+          // Also "Please login again with your two-factor code" (tfa-required)
           store.dispatch('changeModalStatus', {'mode': 'login', 'visible': true})
         }
       } else {

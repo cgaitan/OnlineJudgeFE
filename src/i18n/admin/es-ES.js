@@ -120,5 +120,12 @@ export const m = {
   Welcome_to_Login: 'Bienvenido al Inicio de Sesión',
   GO: 'IR',
   username: 'nombre de usuario',
-  password: 'contraseña'
+  password: 'contraseña',
+  TFA_Code: 'Código de tu app 2FA o un código de recuperación',
+  Reset_2FA: 'Reiniciar 2FA',
+  Reset_2FA_Confirm: '¿Reiniciar la autenticación de dos factores de {username}? Se cerrarán sus sesiones y deberá configurarla de nuevo al iniciar sesión.',
+  Audit_Log: 'Registro de auditoría',
+  Audit_Kind: 'Evento',
+  Audit_Time: 'Hora',
+  Audit_Data: 'Detalles'
 }

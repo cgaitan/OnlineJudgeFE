@@ -20,13 +20,9 @@
             </li>
 
 
-            <li>
-              <i-switch size="large" v-model="formFilter.myself" @on-change="handleQueryChange">
-                <span slot="open">{{$t('m.Mine')}}</span>
-                <span slot="close">{{$t('m.All')}}</span>
-              </i-switch>
-            </li>
-            <li>
+            <!-- Users only see their own submissions (OnlineJudge/account/access.py); the
+                 contest admin can still filter the contest's submissions by author -->
+            <li v-if="contestID && isContestAdmin">
               <Input v-model="formFilter.username" :placeholder="$t('m.Search_Author')" @on-enter="handleQueryChange"/>
             </li>
 
@@ -294,7 +290,7 @@
       }
     },
     computed: {
-      ...mapGetters(['isAuthenticated', 'user']),
+      ...mapGetters(['isAuthenticated', 'user', 'isContestAdmin']),
       title () {
         if (!this.contestID) {
           return this.$i18n.t('m.Status')

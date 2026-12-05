@@ -49,10 +49,12 @@
           </template>
         </el-table-column>
 
-        <el-table-column v-if="isSuperAdmin" fixed="right" label="Option" width="200">
+        <el-table-column fixed="right" label="Option" width="200">
           <template slot-scope="{row}">
-            <icon-btn name="Edit" icon="edit" @click.native="openUserDialog(row.id)"></icon-btn>
-            <icon-btn name="Delete" icon="trash" @click.native="deleteUsers([row.id])"></icon-btn>
+            <icon-btn v-if="isSuperAdmin" name="Edit" icon="edit" @click.native="openUserDialog(row.id)"></icon-btn>
+            <icon-btn v-if="isSuperAdmin" name="Delete" icon="trash" @click.native="deleteUsers([row.id])"></icon-btn>
+            <!-- Lost phone: the user sets 2FA up again at the next login (POST admin/reset_tfa) -->
+            <icon-btn v-if="row.two_factor_auth" :name="$t('m.Reset_2FA')" icon="refresh" @click.native="resetTFA(row)"></icon-btn>
           </template>
         </el-table-column>
       </el-table>
@@ -428,6 +430,15 @@
           })
         }, () => {
         })
+      },
+      resetTFA (row) {
+        this.$confirm(this.$t('m.Reset_2FA_Confirm', {username: row.username}), this.$t('m.Reset_2FA'), {
+          type: 'warning'
+        }).then(() => {
+          api.resetTFA(row.id).then(() => {
+            this.getUserList(this.currentPage)
+          }).catch(() => {})
+        }, () => {})
       },
       userTypeLabel (row) {
         let type = this.userTypes.find(t => t.key === row.profile)

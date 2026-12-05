@@ -120,5 +120,12 @@ export const m = {
   Welcome_to_Login: 'Welcome to Login',
   GO: 'GO',
   username: 'username',
-  password: 'password'
+  password: 'password',
+  TFA_Code: 'Code from your 2FA app or a recovery code',
+  Reset_2FA: 'Reset 2FA',
+  Reset_2FA_Confirm: 'Reset two-factor authentication of {username}? They will be logged out and must set it up again at the next login.',
+  Audit_Log: 'Audit Log',
+  Audit_Kind: 'Event',
+  Audit_Time: 'Time',
+  Audit_Data: 'Details'
 }

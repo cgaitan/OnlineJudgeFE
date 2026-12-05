@@ -181,6 +181,13 @@ export const m = {
   // SecuritySettig
   Sessions: 'Sesiones',
   Two_Factor_Authentication: 'Autenticación de Dos Factores',
+  TFA_Mandatory: 'La autenticación de dos factores es obligatoria: actívala para ver tus envíos y resultados.',
+  TFA_Enabled: 'Tienes activada la autenticación de dos factores.',
+  TFA_Scan_Or_Enter: 'Escanea el código QR con una app de autenticación o escribe esta clave:',
+  TFA_Enter_App_Code: 'Escribe el código de tu aplicación',
+  TFA_Enable: 'Activar 2FA',
+  TFA_Recovery_Codes: 'Códigos de recuperación',
+  TFA_Recovery_Codes_Notice: 'Guarda estos códigos en un lugar seguro. Cada uno sirve una vez en lugar del código de la app, por ejemplo si pierdes el celular. No se volverán a mostrar.',
   // Login.vue
   LoginUsername: 'Nombre de Usuario',
   LoginPassword: 'Contraseña',
