@@ -21,6 +21,10 @@ const getters = {
   isSuperAdmin: (state, getters) => {
     return getters.user.admin_type === USER_TYPE.SUPER_ADMIN
   },
+  // false only for students; visitors and everyone else keep copy/paste
+  canCopyPaste: (state, getters) => {
+    return getters.user.copy_paste_enabled !== false
+  },
   hasProblemPermission: (state, getters) => {
     return getters.user.problem_permission !== PROBLEM_PERMISSION.NONE
   }

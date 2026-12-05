@@ -21,11 +21,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dates are YYYY
 
 ### Changed
 
+- **Create one user** from the admin Users page (`Create User` button, `src/pages/admin/views/general/User.vue`), backed by `POST /api/admin/create_user` (`CreateUserAPI` in `OnlineJudge/account/views/admin.py`). Super admins (Admin) can create any type; professors (Admin label, `ADMIN`) only Student and Competitor. The backend enforces the same rule.
+- **Professors see the Users page with regular users only**: the list endpoint now allows `ADMIN` and filters out admins and professors for them. Edit, delete, import and generate stay super-admin only, and their controls are hidden for professors.
+- **User types renamed in the admin user dialog**: Super Admin is shown as `Admin`, Admin as `Professor`, and Regular User is split into `Student` (copy/paste blocked) and `Competitor` (copy/paste allowed). The stored values (`Super Admin`, `Admin`, `Regular User`) are unchanged; the choice maps to `admin_type` plus the new `copy_paste_enabled` flag (`src/pages/admin/views/general/User.vue`).
+- **Copy/paste restriction for students**: `src/pages/oj/components/CodeMirror.vue` blocks copy, cut, paste, drop and the context menu in the code editor when `canCopyPaste` is false (`src/store/modules/user.js`). Browser-side only.
 - Our components take colours from the tokens instead of hard-coded values (NavBar, vertical menu, announcements, contest list, problem page, markdown, admin layout, Panel, Accordion, Login, problem editor, user page), so they need no dark-mode rules.
 - Light theme tokens follow the upstream iView colours, so light mode looks as before.
 
 ### Fixed
 
+- Admin user dialog: the Spanish labels ("¿Está Deshabilitado?", "Nombre de Usuario", ...) overflowed the 120px label column; the label column is now 170px.
 - Problem list: the "Etiquetas" label in Spanish overflowed the tags switch (iView fixes large switches at 60px). The switch is now 88px wide, sized to the Spanish label (`ProblemList.vue`, class `tags-switch`).
 - Translation keys: `m.Add_Problem` showed raw on "Create Problem" (English had `Add_Problme`); `Problem_Submissions` was missing in every language; 6 admin keys missing in Spanish and 9 in Traditional Chinese; "Edit Problme" typo.
 - Admin: a stray breadcrumb ("PLEASE OVERIDE ME") rendered above the layout and caused a second scrollbar.

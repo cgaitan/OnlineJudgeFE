@@ -31,8 +31,12 @@
       </div>
       </Col>
     </Row>
-    <codemirror :value="value" :options="options" @change="onEditorCodeChange" ref="myEditor">
-    </codemirror>
+    <!-- capture phase: stop copy/cut/paste/drop before CodeMirror handles them (students only) -->
+    <div @copy.capture="blockClipboard" @cut.capture="blockClipboard" @paste.capture="blockClipboard"
+         @drop.capture="blockClipboard" @contextmenu.capture="blockClipboard">
+      <codemirror :value="value" :options="options" @change="onEditorCodeChange" ref="myEditor">
+      </codemirror>
+    </div>
   </div>
 </template>
 <script>
@@ -123,6 +127,14 @@
       this.editor.focus()
     },
     methods: {
+      // Students (regular users with copy_paste_enabled = false) cannot copy, cut, paste or drop code.
+      // This is enforced in the browser only; it is a deterrent, not a security control.
+      blockClipboard (e) {
+        if (!this.$store.getters.canCopyPaste) {
+          e.preventDefault()
+          e.stopPropagation()
+        }
+      },
       onEditorCodeChange (newCode) {
         this.$emit('update:value', newCode)
       },

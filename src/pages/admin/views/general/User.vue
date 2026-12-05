@@ -4,7 +4,7 @@
       <div slot="header">
         <el-row :gutter="20">
           <el-col :span="8">
-            <el-button v-show="selectedUsers.length"
+            <el-button v-if="isSuperAdmin" v-show="selectedUsers.length"
                        type="warning" icon="el-icon-fa-trash"
                        @click="deleteUsers(selectedUserIDs)">Delete
             </el-button>
@@ -21,7 +21,7 @@
         ref="table"
         :data="userList"
         style="width: 100%">
-        <el-table-column type="selection" width="55"></el-table-column>
+        <el-table-column v-if="isSuperAdmin" type="selection" width="55"></el-table-column>
 
         <el-table-column prop="id" label="ID"></el-table-column>
 
@@ -45,11 +45,11 @@
 
         <el-table-column prop="admin_type" label="User Type">
           <template slot-scope="scope">
-            {{ scope.row.admin_type }}
+            {{ userTypeLabel(scope.row) }}
           </template>
         </el-table-column>
 
-        <el-table-column fixed="right" label="Option" width="200">
+        <el-table-column v-if="isSuperAdmin" fixed="right" label="Option" width="200">
           <template slot-scope="{row}">
             <icon-btn name="Edit" icon="edit" @click.native="openUserDialog(row.id)"></icon-btn>
             <icon-btn name="Delete" icon="trash" @click.native="deleteUsers([row.id])"></icon-btn>
@@ -57,6 +57,7 @@
         </el-table-column>
       </el-table>
       <div class="panel-options">
+        <el-button type="primary" size="small" icon="el-icon-fa-user-plus" @click="openCreateDialog">Create User</el-button>
         <el-pagination
           class="page"
           layout="prev, pager, next"
@@ -67,7 +68,7 @@
       </div>
     </Panel>
 
-    <Panel>
+    <Panel v-if="isSuperAdmin">
       <span slot="title">{{$t('m.Import_User')}}
         <el-popover placement="right" trigger="hover">
           <p>Only support csv file without headers, check the <a
@@ -125,7 +126,7 @@
       </template>
     </Panel>
 
-    <Panel :title="$t('m.Generate_User')">
+    <Panel v-if="isSuperAdmin" :title="$t('m.Generate_User')">
       <el-form :model="formGenerateUser" ref="formGenerateUser">
         <el-row type="flex" justify="space-between">
           <el-col :span="4">
@@ -172,9 +173,57 @@
         </el-form-item>
       </el-form>
     </Panel>
+    <!-- Create one user -->
+    <el-dialog title="Create User" :visible.sync="showCreateDialog" :close-on-click-modal="false">
+      <el-form :model="newUser" label-width="170px" label-position="left">
+        <el-row :gutter="20">
+          <el-col :span="12">
+            <el-form-item :label="$t('m.User_Username')" required>
+              <el-input v-model="newUser.username"></el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item :label="$t('m.User_Real_Name')" required>
+              <el-input v-model="newUser.real_name"></el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item :label="$t('m.User_Email')" required>
+              <el-input v-model="newUser.email"></el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="Password" required>
+              <el-input v-model="newUser.password" type="password"></el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item :label="$t('m.User_Type')">
+              <el-select v-model="newUser.type">
+                <el-option v-for="type in createTypes" :key="type.key" :label="type.label" :value="type.key"></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item :label="$t('m.Problem_Permission')">
+              <el-select v-model="newUser.problem_permission" :disabled="newUser.type !== 'professor'">
+                <el-option label="None" value="None"></el-option>
+                <el-option label="Own" value="Own"></el-option>
+                <el-option label="All" value="All"></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+        </el-row>
+      </el-form>
+      <span slot="footer" class="dialog-footer">
+        <cancel @click.native="showCreateDialog = false">Cancel</cancel>
+        <save @click.native="createUser()"></save>
+      </span>
+    </el-dialog>
+
     <!--对话框-->
     <el-dialog :title="$t('m.User_Info')" :visible.sync="showUserDialog" :close-on-click-modal="false">
-      <el-form :model="user" label-width="120px" label-position="left">
+      <el-form :model="user" label-width="170px" label-position="left">
         <el-row :gutter="20">
           <el-col :span="12">
             <el-form-item :label="$t('m.User_Username')" required>
@@ -198,16 +247,14 @@
           </el-col>
           <el-col :span="12">
             <el-form-item :label="$t('m.User_Type')">
-              <el-select v-model="user.admin_type">
-                <el-option label="Regular User" value="Regular User"></el-option>
-                <el-option label="Admin" value="Admin"></el-option>
-                <el-option label="Super Admin" value="Super Admin"></el-option>
+              <el-select v-model="userType">
+                <el-option v-for="type in userTypes" :key="type.key" :label="type.label" :value="type.key"></el-option>
               </el-select>
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item :label="$t('m.Problem_Permission')">
-              <el-select v-model="user.problem_permission" :disabled="user.admin_type!=='Admin'">
+              <el-select v-model="user.problem_permission" :disabled="userType !== 'professor'">
                 <el-option label="None" value="None"></el-option>
                 <el-option label="Own" value="Own"></el-option>
                 <el-option label="All" value="All"></el-option>
@@ -215,7 +262,7 @@
             </el-form-item>
           </el-col>
           <el-col :span="8">
-            <el-form-item :label="$t('m.Two_Factor_Auth')">
+            <el-form-item label="2FA">
               <el-switch
                 v-model="user.two_factor_auth"
                 :disabled="!user.real_tfa"
@@ -254,6 +301,7 @@
   import papa from 'papaparse'
   import api from '../../api.js'
   import utils from '@/utils/utils'
+  import { USER_TYPE } from '@/utils/constants'
 
   export default {
     name: 'User',
@@ -275,6 +323,10 @@
         showUserDialog: false,
         // 当前用户model
         user: {},
+        // create one user dialog
+        showCreateDialog: false,
+        newUser: {},
+        loadingCreate: false,
         loadingTable: false,
         loadingGenerate: false,
         // 当前页码
@@ -308,6 +360,37 @@
         }).catch(() => {
         })
       },
+      openCreateDialog () {
+        this.newUser = {
+          username: '',
+          real_name: '',
+          email: '',
+          password: '',
+          type: 'student',
+          problem_permission: 'None'
+        }
+        this.showCreateDialog = true
+      },
+      createUser () {
+        let type = this.createTypes.find(t => t.key === this.newUser.type) || this.createTypes[0]
+        let data = {
+          username: this.newUser.username,
+          real_name: this.newUser.real_name,
+          email: this.newUser.email,
+          password: this.newUser.password,
+          admin_type: type.admin_type,
+          copy_paste_enabled: type.copy_paste_enabled,
+          problem_permission: type.key === 'professor' ? this.newUser.problem_permission : undefined
+        }
+        this.loadingCreate = true
+        api.createUser(data).then(res => {
+          this.loadingCreate = false
+          this.showCreateDialog = false
+          this.getUserList(1)
+        }).catch(() => {
+          this.loadingCreate = false
+        })
+      },
       // 打开用户对话框
       openUserDialog (id) {
         this.showUserDialog = true
@@ -339,6 +422,15 @@
           })
         }, () => {
         })
+      },
+      typeKeyOf (user) {
+        if (user.admin_type === USER_TYPE.SUPER_ADMIN) return 'admin'
+        if (user.admin_type === USER_TYPE.ADMIN) return 'professor'
+        return user.copy_paste_enabled === false ? 'student' : 'competitor'
+      },
+      userTypeLabel (row) {
+        let key = this.typeKeyOf(row)
+        return this.userTypes.find(t => t.key === key).label
       },
       handleSelectionChange (val) {
         this.selectedUsers = val
@@ -394,6 +486,33 @@
       }
     },
     computed: {
+      // The UI offers 4 user types. The backend stores admin_type (Super Admin / Admin / Regular User)
+      // plus copy_paste_enabled, which only matters for regular users (student = off, competitor = on).
+      userTypes () {
+        return [
+          {key: 'admin', label: 'Admin', admin_type: USER_TYPE.SUPER_ADMIN, copy_paste_enabled: true},
+          {key: 'professor', label: 'Professor', admin_type: USER_TYPE.ADMIN, copy_paste_enabled: true},
+          {key: 'student', label: 'Student', admin_type: USER_TYPE.REGULAR_USER, copy_paste_enabled: false},
+          {key: 'competitor', label: 'Competitor', admin_type: USER_TYPE.REGULAR_USER, copy_paste_enabled: true}
+        ]
+      },
+      isSuperAdmin () {
+        return this.$store.getters.isSuperAdmin
+      },
+      // Super admins can create any type; professors (Admin) only students and competitors
+      createTypes () {
+        return this.isSuperAdmin ? this.userTypes : this.userTypes.filter(t => t.admin_type === USER_TYPE.REGULAR_USER)
+      },
+      userType: {
+        get () {
+          return this.typeKeyOf(this.user)
+        },
+        set (key) {
+          let type = this.userTypes.find(t => t.key === key)
+          this.user.admin_type = type.admin_type
+          this.user.copy_paste_enabled = type.copy_paste_enabled
+        }
+      },
       selectedUserIDs () {
         let ids = []
         for (let user of this.selectedUsers) {

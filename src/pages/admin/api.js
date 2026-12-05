@@ -92,6 +92,11 @@ export default {
       }
     })
   },
+  createUser (data) {
+    return ajax('admin/create_user', 'post', {
+      data
+    })
+  },
   generateUser (data) {
     return ajax('admin/generate_user', 'post', {
       data
