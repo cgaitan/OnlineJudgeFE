@@ -8,6 +8,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dates are YYYY
 ### Added
 
 - **Spanish (`es-ES`)** for both apps: `src/i18n/oj/es-ES.js`, `src/i18n/admin/es-ES.js`. iView and Element UI built-in strings (pagination, date pickers, empty tables) also in Spanish.
+- **Language switcher in the navbar** (`src/pages/oj/components/NavBar.vue`): a small `en / es / cn` dropdown left of the username, also shown to visitors. Logged-in users save the choice to their profile; visitors keep it in `localStorage['oj-language']` (`setLocale` in `src/i18n/index.js`). Settings > Profile stays in sync.
 - **Dark mode** for the user site and the admin panel, with a VS Code "Dark+" palette. Floating sun/moon button at the bottom-right (`src/components/ThemeToggle.vue`); the choice is kept in `localStorage['oj-theme']` and applied before the first render.
 - **Theme tokens** in `src/styles/theme/tokens.less`: one set of CSS variables (`--bg-*`, `--text-*`, `--border-color`, `--blue-*`, ...) with a light and a dark value. Library overrides in `theme/iview-dark.less`, `theme/element-dark.less`, `theme/vendor.less`.
 - Theme state as a vuex module (`src/store/modules/theme.js`: getters `theme`, `isDarkTheme`; actions `toggleTheme`, `setTheme`) and `src/utils/theme.js`.
@@ -25,6 +26,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dates are YYYY
 
 ### Fixed
 
+- Problem list: the "Etiquetas" label in Spanish overflowed the tags switch (iView fixes large switches at 60px). The switch is now 88px wide, sized to the Spanish label (`ProblemList.vue`, class `tags-switch`).
 - Translation keys: `m.Add_Problem` showed raw on "Create Problem" (English had `Add_Problme`); `Problem_Submissions` was missing in every language; 6 admin keys missing in Spanish and 9 in Traditional Chinese; "Edit Problme" typo.
 - Admin: a stray breadcrumb ("PLEASE OVERIDE ME") rendered above the layout and caused a second scrollbar.
 - Dark mode: light page background, white table rows and inputs, unreadable text, white submenu hover, white +/- steppers, white Simditor toolbar, dark typed text in the editor, white "Add Sample" button and accordions, black footer text.

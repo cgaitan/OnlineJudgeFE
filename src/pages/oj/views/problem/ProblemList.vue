@@ -19,7 +19,7 @@
             </Dropdown>
           </li>
           <li>
-            <i-switch size="large" @on-change="handleTagsVisible">
+            <i-switch size="large" class="tags-switch" @on-change="handleTagsVisible">
               <span slot="open">{{$t('m.Tags')}}</span>
               <span slot="close">{{$t('m.Tags')}}</span>
             </i-switch>
@@ -286,6 +286,17 @@
     }
   }
 </script>
+
+<style lang="less">
+  /* iView fixes large switches at 60px; the translated label (e.g. "Etiquetas") is wider. */
+  .tags-switch.ivu-switch-large {
+    width: 88px;
+  }
+
+  .tags-switch.ivu-switch-large.ivu-switch-checked:after {
+    left: 65px;
+  }
+</style>
 
 <style scoped lang="less">
   .taglist-title {

@@ -144,6 +144,12 @@
         }
       })
     },
+    watch: {
+      // language can also change from the navbar switcher
+      '$store.state.user.profile.language' (value) {
+        if (value) this.formProfile.language = value
+      }
+    },
     methods: {
       checkFileType (file) {
         if (!/\.(gif|jpg|jpeg|png|bmp|GIF|JPG|PNG)$/.test(file.name)) {

@@ -22,10 +22,35 @@ for (const lang of languages) {
   messages[lang.value] = buildMessages(lang)
 }
 
-export default new VueI18n({
-  locale: DEFAULT_LOCALE,
+// Language picked in the navbar by a visitor who is not logged in
+// (logged-in users keep it in their profile, see store/modules/user.js).
+const LOCALE_STORAGE_KEY = 'oj-language'
+
+function savedLocale () {
+  try {
+    const value = window.localStorage.getItem(LOCALE_STORAGE_KEY)
+    return messages[value] ? value : DEFAULT_LOCALE
+  } catch (e) {
+    return DEFAULT_LOCALE
+  }
+}
+
+const i18n = new VueI18n({
+  locale: savedLocale(),
   fallbackLocale: DEFAULT_LOCALE,
   messages
 })
+
+export function setLocale (value) {
+  if (!messages[value]) return
+  i18n.locale = value
+  try {
+    window.localStorage.setItem(LOCALE_STORAGE_KEY, value)
+  } catch (e) {
+    // storage disabled: the language still applies for this page view
+  }
+}
+
+export default i18n
 
 export { languages, DEFAULT_LOCALE }

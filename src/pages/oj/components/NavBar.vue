@@ -42,35 +42,48 @@
           {{$t('m.FAQ')}}
         </Menu-item>
       </Submenu>
-      <template v-if="!isAuthenticated">
-        <div class="btn-menu">
-          <Button type="ghost"
-                  ref="loginBtn"
-                  shape="circle"
-                  @click="handleBtnClick('login')">{{$t('m.Login')}}
-          </Button>
-          <Button v-if="website.allow_register"
-                  type="ghost"
-                  shape="circle"
-                  @click="handleBtnClick('register')"
-                  style="margin-left: 5px;">{{$t('m.Register')}}
-          </Button>
-        </div>
-      </template>
-      <template v-else>
-        <Dropdown class="drop-menu" @on-click="handleRoute" placement="bottom" trigger="click">
-          <Button type="text" class="drop-menu-title">{{ user.username }}
+      <div class="user-area">
+        <Dropdown class="lang-menu" @on-click="changeLanguage" placement="bottom" trigger="click">
+          <Button type="text" class="lang-menu-title">{{ currentLangShort }}
             <Icon type="arrow-down-b"></Icon>
           </Button>
           <Dropdown-menu slot="list">
-            <Dropdown-item name="/user-home">{{$t('m.MyHome')}}</Dropdown-item>
-            <Dropdown-item name="/status?myself=1">{{$t('m.MySubmissions')}}</Dropdown-item>
-            <Dropdown-item name="/setting/profile">{{$t('m.Settings')}}</Dropdown-item>
-            <Dropdown-item v-if="isAdminRole" name="/admin">{{$t('m.Management')}}</Dropdown-item>
-            <Dropdown-item divided name="/logout">{{$t('m.Logout')}}</Dropdown-item>
+            <Dropdown-item v-for="lang in langOptions"
+                           :key="lang.value"
+                           :name="lang.value"
+                           :disabled="lang.value === $i18n.locale">{{ lang.short }}</Dropdown-item>
           </Dropdown-menu>
         </Dropdown>
-      </template>
+        <template v-if="!isAuthenticated">
+          <div class="btn-menu">
+            <Button type="ghost"
+                    ref="loginBtn"
+                    shape="circle"
+                    @click="handleBtnClick('login')">{{$t('m.Login')}}
+            </Button>
+            <Button v-if="website.allow_register"
+                    type="ghost"
+                    shape="circle"
+                    @click="handleBtnClick('register')"
+                    style="margin-left: 5px;">{{$t('m.Register')}}
+            </Button>
+          </div>
+        </template>
+        <template v-else>
+          <Dropdown class="drop-menu" @on-click="handleRoute" placement="bottom" trigger="click">
+            <Button type="text" class="drop-menu-title">{{ user.username }}
+              <Icon type="arrow-down-b"></Icon>
+            </Button>
+            <Dropdown-menu slot="list">
+              <Dropdown-item name="/user-home">{{$t('m.MyHome')}}</Dropdown-item>
+              <Dropdown-item name="/status?myself=1">{{$t('m.MySubmissions')}}</Dropdown-item>
+              <Dropdown-item name="/setting/profile">{{$t('m.Settings')}}</Dropdown-item>
+              <Dropdown-item v-if="isAdminRole" name="/admin">{{$t('m.Management')}}</Dropdown-item>
+              <Dropdown-item divided name="/logout">{{$t('m.Logout')}}</Dropdown-item>
+            </Dropdown-menu>
+          </Dropdown>
+        </template>
+      </div>
     </Menu>
     <Modal v-model="modalVisible" :width="400">
       <div slot="header" class="modal-title">{{$t('m.Welcome_to')}} {{website.website_name_shortcut}}</div>
@@ -84,6 +97,16 @@
   import { mapGetters, mapActions } from 'vuex'
   import login from '@oj/views/user/Login'
   import register from '@oj/views/user/Register'
+  import api from '@oj/api'
+  import { types } from '@/store'
+  import { languages, setLocale } from '@/i18n'
+
+  // Languages offered by the quick switcher, with the short label shown in the bar.
+  const SHORT_LANG = {
+    'en-US': 'en',
+    'es-ES': 'es',
+    'zh-CN': 'cn'
+  }
 
   export default {
     components: {
@@ -102,6 +125,15 @@
           window.open('/admin/')
         }
       },
+      changeLanguage (value) {
+        if (!SHORT_LANG[value] || value === this.$i18n.locale) return
+        setLocale(value)
+        if (this.isAuthenticated) {
+          api.updateProfile({language: value}).then(res => {
+            this.$store.commit(types.CHANGE_PROFILE, {profile: res.data.data})
+          })
+        }
+      },
       handleBtnClick (mode) {
         this.changeModalStatus({
           visible: true,
@@ -114,6 +146,14 @@
       // 跟随路由变化
       activeMenu () {
         return '/' + this.$route.path.split('/')[1]
+      },
+      langOptions () {
+        return languages
+          .filter(lang => SHORT_LANG[lang.value])
+          .map(lang => ({value: lang.value, short: SHORT_LANG[lang.value]}))
+      },
+      currentLangShort () {
+        return SHORT_LANG[this.$i18n.locale] || SHORT_LANG['en-US']
       },
       modalVisible: {
         get () {
@@ -153,21 +193,32 @@
       line-height: 60px;
     }
 
-    .drop-menu {
-      float: right;
-      margin-right: 30px;
+    .user-area {
       position: absolute;
+      top: 0;
       right: 10px;
-      
+      height: 60px;
+      display: flex;
+      align-items: center;
+    }
+
+    .lang-menu {
+      margin-right: 20px;
+
+      &-title {
+        font-size: 16px;
+        color: var(--text-primary);
+      }
+    }
+
+    .drop-menu {
       &-title {
         font-size: 18px;
       }
     }
-    
+
     .btn-menu {
       font-size: 16px;
-      float: right;
-      margin-right: 10px;
     }
   }
 
