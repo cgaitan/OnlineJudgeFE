@@ -97,6 +97,9 @@ export default {
       data
     })
   },
+  getProfiles () {
+    return ajax('admin/profiles', 'get')
+  },
   generateUser (data) {
     return ajax('admin/generate_user', 'post', {
       data

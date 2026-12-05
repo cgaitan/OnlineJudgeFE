@@ -254,7 +254,7 @@
           </el-col>
           <el-col :span="12">
             <el-form-item :label="$t('m.Problem_Permission')">
-              <el-select v-model="user.problem_permission" :disabled="userType !== 'professor'">
+              <el-select v-model="user.problem_permission" :disabled="!hasProblemPermission">
                 <el-option label="None" value="None"></el-option>
                 <el-option label="Own" value="Own"></el-option>
                 <el-option label="All" value="All"></el-option>
@@ -332,6 +332,9 @@
         // 当前页码
         currentPage: 0,
         selectedUsers: [],
+        // User profiles come from the backend (account/profiles.py via /api/admin/profiles)
+        profiles: [],
+        creatableProfiles: [],
         formGenerateUser: {
           prefix: '',
           suffix: '',
@@ -343,6 +346,10 @@
     },
     mounted () {
       this.getUserList(1)
+      api.getProfiles().then(res => {
+        this.profiles = res.data.data.profiles
+        this.creatableProfiles = res.data.data.creatable
+      })
     },
     methods: {
       // 切换页码回调
@@ -378,9 +385,8 @@
           real_name: this.newUser.real_name,
           email: this.newUser.email,
           password: this.newUser.password,
-          admin_type: type.admin_type,
-          copy_paste_enabled: type.copy_paste_enabled,
-          problem_permission: type.key === 'professor' ? this.newUser.problem_permission : undefined
+          profile: type.key,
+          problem_permission: type.admin_type === USER_TYPE.ADMIN ? this.newUser.problem_permission : undefined
         }
         this.loadingCreate = true
         api.createUser(data).then(res => {
@@ -423,14 +429,9 @@
         }, () => {
         })
       },
-      typeKeyOf (user) {
-        if (user.admin_type === USER_TYPE.SUPER_ADMIN) return 'admin'
-        if (user.admin_type === USER_TYPE.ADMIN) return 'professor'
-        return user.copy_paste_enabled === false ? 'student' : 'competitor'
-      },
       userTypeLabel (row) {
-        let key = this.typeKeyOf(row)
-        return this.userTypes.find(t => t.key === key).label
+        let type = this.userTypes.find(t => t.key === row.profile)
+        return type ? type.label : row.profile
       },
       handleSelectionChange (val) {
         this.selectedUsers = val
@@ -486,31 +487,29 @@
       }
     },
     computed: {
-      // The UI offers 4 user types. The backend stores admin_type (Super Admin / Admin / Regular User)
-      // plus copy_paste_enabled, which only matters for regular users (student = off, competitor = on).
+      // User types are the backend profiles; adding one in account/profiles.py needs no change here.
       userTypes () {
-        return [
-          {key: 'admin', label: 'Admin', admin_type: USER_TYPE.SUPER_ADMIN, copy_paste_enabled: true},
-          {key: 'professor', label: 'Professor', admin_type: USER_TYPE.ADMIN, copy_paste_enabled: true},
-          {key: 'student', label: 'Student', admin_type: USER_TYPE.REGULAR_USER, copy_paste_enabled: false},
-          {key: 'competitor', label: 'Competitor', admin_type: USER_TYPE.REGULAR_USER, copy_paste_enabled: true}
-        ]
+        return this.profiles
+      },
+      // Only profiles on the ADMIN tier (professors) choose Own / All problem permission
+      hasProblemPermission () {
+        return this.user.admin_type === USER_TYPE.ADMIN
       },
       isSuperAdmin () {
         return this.$store.getters.isSuperAdmin
       },
-      // Super admins can create any type; professors (Admin) only students and competitors
+      // Profiles the current user may create (Profile.can_create in the backend)
       createTypes () {
-        return this.isSuperAdmin ? this.userTypes : this.userTypes.filter(t => t.admin_type === USER_TYPE.REGULAR_USER)
+        return this.profiles.filter(t => this.creatableProfiles.indexOf(t.key) !== -1)
       },
       userType: {
         get () {
-          return this.typeKeyOf(this.user)
+          return this.user.profile
         },
         set (key) {
           let type = this.userTypes.find(t => t.key === key)
+          this.user.profile = key
           this.user.admin_type = type.admin_type
-          this.user.copy_paste_enabled = type.copy_paste_enabled
         }
       },
       selectedUserIDs () {

@@ -1,6 +1,4 @@
 import Vue from 'vue'
-import storage from '@/utils/storage'
-import { STORAGE_KEY } from '@/utils/constants'
 import ojAPI from '@oj/api'
 
 function submissionMemoryFormat (memory) {
@@ -79,15 +77,11 @@ function downloadFile (url) {
 }
 
 function getLanguages () {
+  // Not cached in localStorage any more: the list depends on the logged-in user's profile
+  // and a cached copy survived language changes and account switches.
   return new Promise((resolve, reject) => {
-    let languages = storage.get(STORAGE_KEY.languages)
-    if (languages) {
-      resolve(languages)
-    }
     ojAPI.getLanguages().then(res => {
-      let languages = res.data.data.languages
-      storage.set(STORAGE_KEY.languages, languages)
-      resolve(languages)
+      resolve(res.data.data.languages)
     }, err => {
       reject(err)
     })

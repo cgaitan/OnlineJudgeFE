@@ -284,9 +284,12 @@
         this.contestID = this.$route.params.contestID
         this.problemID = this.$route.params.problemID
         let func = this.$route.name === 'problem-details' ? 'getProblem' : 'getContestProblem'
-        api[func](this.problemID, this.contestID).then(res => {
+        // /api/languages only lists the languages the user's profile allows (e.g. ICPC languages only for competitors)
+        Promise.all([api[func](this.problemID, this.contestID), api.getLanguages()]).then(([res, langRes]) => {
           this.$Loading.finish()
           let problem = res.data.data
+          let allowed = langRes.data.data.languages.map(lang => lang.name)
+          problem.languages = problem.languages.filter(name => allowed.indexOf(name) !== -1)
           this.changeDomTitle({title: problem.title})
           api.submissionExists(problem.id).then(res => {
             this.submissionExists = res.data.data
