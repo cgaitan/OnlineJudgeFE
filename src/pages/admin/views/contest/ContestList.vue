@@ -86,6 +86,7 @@
                       @click.native="goContestAnnouncement(scope.row.id)"></icon-btn>
             <icon-btn v-if="scope.row.kind === 'exam'" icon="print" name="Print exam sheets"
                       @click.native="printSheets(scope.row.id)"></icon-btn>
+            <icon-btn icon="users" name="IP report" @click.native="goIpReport(scope.row.id)"></icon-btn>
             <icon-btn icon="download" name="Download Accepted Submissions"
                       @click.native="openDownloadOptions(scope.row.id)"></icon-btn>
           </div>
@@ -170,6 +171,10 @@
       },
       goContestAnnouncement (contestId) {
         this.$router.push({name: 'contest-announcement', params: {contestId}})
+      },
+      // Submissions by IP for the activity (ROADMAP OPS-4)
+      goIpReport (contestId) {
+        this.$router.push({name: 'contest-ip-report', params: {contestId}})
       },
       goContestProblemList (contestId) {
         this.$router.push({name: 'contest-problem-list', params: {contestId}})

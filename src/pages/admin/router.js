@@ -2,7 +2,8 @@ import Vue from 'vue'
 import VueRouter from 'vue-router'
 // 引入 view 组件
 import { Announcement, Conf, Contest, ContestList, Home, JudgeServer, Login,
-  Problem, ProblemList, User, PruneTestCase, Dashboard, ProblemImportOrExport, AuditLog, Group } from './views'
+  Problem, ProblemList, User, PruneTestCase, Dashboard, ProblemImportOrExport, AuditLog, Group,
+  ContestIpReport } from './views'
 Vue.use(VueRouter)
 
 export default new VueRouter({
@@ -93,6 +94,11 @@ export default new VueRouter({
           path: '/contest/:contestId/edit',
           name: 'edit-contest',
           component: Contest
+        },
+        {
+          path: '/contest/:contestId/ip-report',
+          name: 'contest-ip-report',
+          component: ContestIpReport
         },
         {
           path: '/contest/:contestId/announcement',

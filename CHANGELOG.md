@@ -7,6 +7,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dates are YYYY
 
 ### Added
 
+- **Contest operations** (roadmap OPS-1 to OPS-4, task 0009):
+  - **Clarifications** in the activity page (`src/pages/oj/views/contest/ContestDetail.vue`): a "Clarifications" menu item with an unread badge, a question form, answers marked public or private, polling every 20 s. The activity's admins answer in the same panel and can publish a question with its answer for everybody.
+  - **Teams** (team mode, contests only): the team name and members show on the activity page; the admin contest form has the team mode switch and a team editor (`src/pages/admin/views/contest/Contest.vue`).
+  - **One connection**: a login during an exam is refused while the other session is active; other sessions are closed by a new login where the profile requires it. The closed browser is asked to log in again with a notice in Spanish or English (`src/pages/oj/api.js`).
+  - **IP report** per activity, on screen and as CSV: `src/pages/admin/views/contest/ContestIpReport.vue`, a "IP report" button in the activity list.
+  - **Reset a student's sessions**: an activity admin closes every open login of a student (for a change of computer or team) from the IP report page of the activity.
 - **Activities** (roadmap ACT-1 to ACT-6b, task 0008): the navbar "Contests" is "Activities". The list has an activity-type filter and a badge per kind (contest, workshop, exam). Exams ask for the access code from the printed sheet before showing problems (`src/store/modules/contest.js`, `src/pages/oj/views/contest/ContestDetail.vue`). During a running exam, opening results asks for one of the 3 result codes ("exam-code-required", handled in `src/pages/oj/api.js`).
 - **Activity admin form**: kind, participant groups and "different problem order per student" in `src/pages/admin/views/contest/Contest.vue`. The list shows the kind and an "Print exam sheets" button for exams (`src/pages/admin/views/contest/ContestList.vue`, `printActivitySheets` in `src/pages/admin/api.js`).
 - **Groups** (roadmap GRP-1) (roadmap GRP-1): admin page `src/pages/admin/views/group/Group.vue` (create and edit groups, add students and professors by username, remove members, list the practice submissions of a group's students). oj page "My groups" (`src/pages/oj/views/group/MyGroups.vue`, navbar).

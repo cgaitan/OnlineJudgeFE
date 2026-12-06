@@ -195,6 +195,43 @@ export default {
       }
     })
   },
+  // Clarifications (roadmap OPS-1). Polling: pass the server_time of the last call as since
+  getClarifications (contestID, since) {
+    return ajax('contest/clarifications', 'get', {
+      params: {
+        contest_id: contestID,
+        since
+      }
+    })
+  },
+  askClarification (contestID, question, answer, isPublic) {
+    return ajax('contest/clarifications', 'post', {
+      data: {
+        contest_id: contestID,
+        question,
+        answer,
+        is_public: isPublic
+      }
+    })
+  },
+  answerClarification (contestID, id, answer, isPublic) {
+    return ajax('contest/clarification/answer', 'post', {
+      data: {
+        contest_id: contestID,
+        id,
+        answer,
+        is_public: isPublic
+      }
+    })
+  },
+  // The caller's own team in an activity, null when none (roadmap OPS-2)
+  getMyTeam (contestID) {
+    return ajax('team', 'get', {
+      params: {
+        contest_id: contestID
+      }
+    })
+  },
   getContestAnnouncementList (contestId) {
     return ajax('contest/announcement', 'get', {
       params: {
@@ -301,6 +338,28 @@ export default {
  * @param data post data, use for method put|post
  * @returns {Promise}
  */
+// Error codes that the page explains in the user's language (roadmap OPS-3)
+const SESSION_MESSAGES = {
+  'session-busy': 'm.Session_busy_exam',
+  'session-replaced': 'm.Session_closed_other_login'
+}
+let lastReplacedNotice = 0
+
+function errorMessage (body) {
+  const key = SESSION_MESSAGES[body.error]
+  if (!key) {
+    return body.data
+  }
+  // The "session closed" notice can come from several requests at once: show it once
+  if (body.error === 'session-replaced') {
+    if (Date.now() - lastReplacedNotice < 10000) {
+      return ''
+    }
+    lastReplacedNotice = Date.now()
+  }
+  return Vue.prototype.$t(key)
+}
+
 function ajax (url, method, options) {
   if (options !== undefined) {
     var {params = {}, data = {}} = options
@@ -322,7 +381,10 @@ function ajax (url, method, options) {
           reject(res)
           return
         }
-        Vue.prototype.$error(res.data.data)
+        const message = errorMessage(res.data)
+        if (message) {
+          Vue.prototype.$error(message)
+        }
         reject(res)
         // 若后端返回为登录，则为session失效，应退出当前登录用户
         if (res.data.error === 'tfa-setup-required') {
@@ -330,6 +392,9 @@ function ajax (url, method, options) {
           if (window.location.pathname !== '/setting/security') {
             window.location.href = '/setting/security'
           }
+        } else if (res.data.error === 'session-replaced') {
+          // Another login closed this session (OPS-3): ask to log in again
+          store.dispatch('changeModalStatus', {'mode': 'login', 'visible': true})
         } else if (typeof res.data.data === 'string' && res.data.data.startsWith('Please login')) {
           // Also "Please login again with your two-factor code" (tfa-required)
           store.dispatch('changeModalStatus', {'mode': 'login', 'visible': true})

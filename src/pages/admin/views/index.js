@@ -9,6 +9,7 @@ import Problem from './problem/Problem.vue'
 import ProblemList from './problem/ProblemList.vue'
 import ContestList from './contest/ContestList.vue'
 import Contest from './contest/Contest.vue'
+import ContestIpReport from './contest/ContestIpReport.vue'
 import Login from './general/Login.vue'
 import Home from './Home.vue'
 import ProblemImportOrExport from './problem/ImportAndExport.vue'
@@ -16,5 +17,5 @@ import Group from './group/Group.vue'
 
 export {
   Announcement, User, Conf, JudgeServer, Problem, ProblemList, Contest,
-  ContestList, Login, Home, PruneTestCase, Dashboard, ProblemImportOrExport, AuditLog, Group
+  ContestList, Login, Home, PruneTestCase, Dashboard, ProblemImportOrExport, AuditLog, Group, ContestIpReport
 }

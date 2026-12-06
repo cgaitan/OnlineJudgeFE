@@ -282,5 +282,27 @@ export const m = {
   Role_Professor: 'Profesor',
   Role_Student: 'Estudiante',
   Rank_Select_Group: 'Selecciona un grupo',
-  Rank_No_Group: 'No estás en un grupo, así que no hay ranking que mostrar.'
+  Rank_No_Group: 'No estás en un grupo, así que no hay ranking que mostrar.',
+  // Aclaraciones (OPS-1), equipos (OPS-2), una sola conexión (OPS-3)
+  Clarifications: 'Aclaraciones',
+  Back_to_overview: 'Volver a la descripción',
+  Clarification_placeholder: 'Pregunta a los profesores sobre esta actividad',
+  Ask_clarification: 'Preguntar',
+  Clarification_question_for_all: 'Pregunta para todos',
+  Clarification_answer_for_all: 'Respuesta para todos',
+  Clarification_answer_placeholder: 'Respuesta',
+  Publish_clarification: 'Publicar',
+  Make_public: 'Pública (la ve todo el que participa en la actividad)',
+  Your_question: 'Tu pregunta',
+  Question: 'Pregunta',
+  Public_answer: 'Pública',
+  Private_answer: 'Privada',
+  Waiting_answer: 'Esperando respuesta',
+  Send_answer: 'Enviar respuesta',
+  Update_answer: 'Actualizar respuesta',
+  No_clarifications: 'Todavía no hay preguntas.',
+  Your_team: 'Tu equipo',
+  No_team_yet: 'Todavía no estás en un equipo de esta actividad.',
+  Session_busy_exam: 'Tu cuenta está abierta en otro lugar durante un examen. Ciérrala o espera 5 minutos.',
+  Session_closed_other_login: 'Tu sesión se cerró: entraste desde otro lugar o un administrador la cerró. Vuelve a entrar.'
 }

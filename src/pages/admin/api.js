@@ -221,6 +221,48 @@ export default {
       params
     })
   },
+  // Teams of a team-mode activity (roadmap OPS-2)
+  getTeams (contestId) {
+    return ajax('admin/team', 'get', {
+      params: {
+        contest_id: contestId
+      }
+    })
+  },
+  createTeam (data) {
+    return ajax('admin/team', 'post', {
+      data
+    })
+  },
+  editTeam (data) {
+    return ajax('admin/team', 'put', {
+      data
+    })
+  },
+  deleteTeam (id) {
+    return ajax('admin/team', 'delete', {
+      params: {
+        id
+      }
+    })
+  },
+  // Close a student's sessions, e.g. to switch computers or team (roadmap OPS-3)
+  resetActivitySession (contestId, username) {
+    return ajax('admin/activity/reset_session', 'post', {
+      data: {
+        contest_id: contestId,
+        username
+      }
+    })
+  },
+  // Submissions by IP for one activity (roadmap OPS-4)
+  getActivityIpReport (contestId) {
+    return ajax('admin/activity/ip_report', 'get', {
+      params: {
+        contest_id: contestId
+      }
+    })
+  },
   printActivitySheets (contestId) {
     return ajax('admin/activity/print_sheets', 'post', {
       data: {

@@ -9,7 +9,50 @@
       <div class="flex-container" v-if="route_name === 'contest-details'">
         <template>
           <div id="contest-desc">
-            <Panel :padding="20" shadow>
+            <Panel v-if="clarificationsOpen" :padding="20" shadow>
+              <div slot="title">
+                {{$t('m.Clarifications')}}
+              </div>
+              <div slot="extra">
+                <Button size="small" @click="closeClarifications">{{$t('m.Back_to_overview')}}</Button>
+              </div>
+              <div class="clarification-form">
+                <Input v-model="clarificationQuestion" type="textarea" :rows="2" :maxlength="1000"
+                       :placeholder="$t('m.Clarification_placeholder')"/>
+                <Button type="info" :loading="clarificationSending" :disabled="!clarificationQuestion.trim()"
+                        @click="askClarification">{{$t('m.Ask_clarification')}}</Button>
+              </div>
+              <div v-if="isAdminClarification" class="clarification-form">
+                <Input v-model="announceQuestion" :maxlength="1000"
+                       :placeholder="$t('m.Clarification_question_for_all')"/>
+                <Input v-model="announceAnswer" type="textarea" :rows="2" :maxlength="2000"
+                       :placeholder="$t('m.Clarification_answer_for_all')"/>
+                <Checkbox v-model="announcePublic">{{$t('m.Make_public')}}</Checkbox>
+                <Button type="info" @click="publishClarification">{{$t('m.Publish_clarification')}}</Button>
+              </div>
+              <div v-for="item in clarificationItems" :key="item.id" class="clarification-item">
+                <p class="clarification-question">
+                  <b>{{item.mine ? $t('m.Your_question') : $t('m.Question')}}</b>
+                  <span v-if="isAdminClarification && item.author" class="clarification-meta"> &middot; {{item.author}}</span>
+                </p>
+                <p class="clarification-text">{{item.question}}</p>
+                <p v-if="item.answered" class="clarification-answer">
+                  <Tag :color="item.is_public ? 'blue' : 'default'">{{item.is_public ? $t('m.Public_answer') : $t('m.Private_answer')}}</Tag>
+                  {{item.answer}}
+                </p>
+                <p v-else class="clarification-meta">{{$t('m.Waiting_answer')}}</p>
+                <div v-if="isAdminClarification" class="clarification-form">
+                  <Input v-model="item.draft" type="textarea" :rows="2" :maxlength="2000"
+                         :placeholder="$t('m.Clarification_answer_placeholder')"/>
+                  <Checkbox v-model="item.draftPublic">{{$t('m.Make_public')}}</Checkbox>
+                  <Button type="info" size="small" @click="answerClarification(item)">
+                    {{item.answered ? $t('m.Update_answer') : $t('m.Send_answer')}}
+                  </Button>
+                </div>
+              </div>
+              <p v-if="!clarificationItems.length" class="clarification-meta">{{$t('m.No_clarifications')}}</p>
+            </Panel>
+            <Panel v-show="!clarificationsOpen" :padding="20" shadow>
               <div slot="title">
                 {{contest.title}}
               </div>
@@ -19,6 +62,11 @@
                 </Tag>
               </div>
               <div v-html="contest.description" class="markdown-body"></div>
+              <p v-if="contest.team_mode" class="contest-team">
+                <span v-if="myTeam">{{$t('m.Your_team')}}: <b>{{myTeam.name}}</b>
+                  ({{myTeam.members.map(m => m.username).join(', ')}})</span>
+                <span v-else-if="teamLoaded">{{$t('m.No_team_yet')}}</span>
+              </p>
               <div v-if="passwordFormVisible" class="contest-password">
                 <Input v-model="contestPassword" type="password"
                        :placeholder="contestNeedsAccessCode ? $t('m.Access_code') : 'contest password'"
@@ -32,7 +80,8 @@
                 <Button type="info" @click="checkExamCode">Enter</Button>
               </div>
             </Panel>
-            <Table :columns="columns" :data="contest_table" disabled-hover style="margin-bottom: 40px;"></Table>
+            <Table v-show="!clarificationsOpen" :columns="columns" :data="contest_table" disabled-hover
+                   style="margin-bottom: 40px;"></Table>
           </div>
         </template>
       </div>
@@ -55,6 +104,12 @@
                            :route="{name: 'contest-problem-list', params: {contestID: contestID}}">
           <Icon type="ios-photos"></Icon>
           {{$t('m.Problems')}}
+        </VerticalMenu-item>
+
+        <VerticalMenu-item name="clarifications" :disabled="contestMenuDisabled">
+          <Icon type="chatbubble-working"></Icon>
+          {{$t('m.Clarifications')}}
+          <Badge v-if="unreadClarifications" :count="unreadClarifications" class="clarification-badge"></Badge>
         </VerticalMenu-item>
 
         <VerticalMenu-item v-if="OIContestRealTimePermission"
@@ -101,6 +156,19 @@
         contestPassword: '',
         examCodeIndex: 0,
         examCode: '',
+        myTeam: null,
+        teamLoaded: false,
+        clarificationsOpen: false,
+        clarificationItems: [],
+        clarificationQuestion: '',
+        clarificationSending: false,
+        isAdminClarification: false,
+        clarSince: 0,
+        clarSeen: 0,
+        clarTimer: null,
+        announceQuestion: '',
+        announceAnswer: '',
+        announcePublic: false,
         columns: [
           {
             title: this.$i18n.t('m.StartAt'),
@@ -142,6 +210,8 @@
       this.$store.dispatch('getContest').then(res => {
         this.changeDomTitle({title: res.data.data.title})
         let data = res.data.data
+        this.loadTeam(data)
+        this.startClarifications()
         let endTime = moment(data.end_time)
         if (endTime.isAfter(moment(data.now))) {
           this.timer = setInterval(() => {
@@ -152,6 +222,100 @@
     },
     methods: {
       ...mapActions(['changeDomTitle']),
+      loadTeam (data) {
+        if (!data.team_mode) {
+          return
+        }
+        api.getMyTeam(this.contestID).then(res => {
+          this.myTeam = res.data.data
+          this.teamLoaded = true
+        }, () => {
+          this.teamLoaded = true
+        })
+      },
+      startClarifications () {
+        if (!this.$store.getters.isAuthenticated) {
+          return
+        }
+        this.clarSeen = Number(window.localStorage.getItem('clarifications-seen-' + this.contestID) || 0)
+        this.loadClarifications()
+        this.clarTimer = setInterval(this.loadClarifications, 20000)
+      },
+      // Polling (no websockets): only the rows changed since the last answer come back
+      loadClarifications () {
+        api.getClarifications(this.contestID, this.clarSince).then(res => {
+          const data = res.data.data
+          this.isAdminClarification = data.is_admin
+          this.clarSince = data.server_time
+          data.results.forEach(item => this.mergeClarification(item))
+        }, () => {
+          // Not allowed to see this activity any more: stop asking
+          clearInterval(this.clarTimer)
+        })
+      },
+      // Keeps what the admin is typing when a polled row comes back
+      mergeClarification (item) {
+        const index = this.clarificationItems.findIndex(c => c.id === item.id)
+        const previous = index >= 0 ? this.clarificationItems[index] : null
+        const merged = Object.assign({}, item, {
+          draft: previous ? previous.draft : (item.answer || ''),
+          draftPublic: previous ? previous.draftPublic : item.is_public
+        })
+        if (previous) {
+          this.clarificationItems.splice(index, 1, merged)
+        } else {
+          this.clarificationItems.push(merged)
+        }
+      },
+      askClarification () {
+        const question = this.clarificationQuestion.trim()
+        if (!question) {
+          return
+        }
+        this.clarificationSending = true
+        api.askClarification(this.contestID, question, '', false).then(res => {
+          this.clarificationQuestion = ''
+          this.clarificationSending = false
+          this.mergeClarification(res.data.data)
+        }, () => {
+          this.clarificationSending = false
+        })
+      },
+      // Admins: a question and its answer published at once, public or private
+      publishClarification () {
+        const question = this.announceQuestion.trim()
+        const answer = this.announceAnswer.trim()
+        if (!question || !answer) {
+          return
+        }
+        api.askClarification(this.contestID, question, answer, this.announcePublic).then(res => {
+          this.announceQuestion = ''
+          this.announceAnswer = ''
+          this.announcePublic = false
+          this.mergeClarification(res.data.data)
+        }, () => {})
+      },
+      answerClarification (item) {
+        const answer = (item.draft || '').trim()
+        if (!answer) {
+          return
+        }
+        api.answerClarification(this.contestID, item.id, answer, item.draftPublic).then(res => {
+          this.mergeClarification(res.data.data)
+        }, () => {})
+      },
+      openClarifications () {
+        this.clarificationsOpen = true
+        this.markClarificationsSeen()
+      },
+      closeClarifications () {
+        this.clarificationsOpen = false
+        this.markClarificationsSeen()
+      },
+      markClarificationsSeen () {
+        this.clarSeen = Date.now() / 1000
+        window.localStorage.setItem('clarifications-seen-' + this.contestID, String(this.clarSeen))
+      },
       onExamCodeRequired (event) {
         this.examCodeIndex = event.detail.index
       },
@@ -165,6 +329,14 @@
         }, () => {})
       },
       handleRoute (route) {
+        if (route === 'clarifications') {
+          this.openClarifications()
+          if (this.route_name !== 'contest-details') {
+            this.$router.push({name: 'contest-details', params: {contestID: this.contestID}})
+          }
+          return
+        }
+        this.clarificationsOpen = false
         this.$router.push(route)
       },
       checkPassword () {
@@ -207,6 +379,13 @@
       },
       showAdminHelper () {
         return this.isContestAdmin && this.contestRuleType === 'ACM'
+      },
+      // Admins: unanswered questions. Participants: answers that arrived after the panel was last opened
+      unreadClarifications () {
+        if (this.isAdminClarification) {
+          return this.clarificationItems.filter(c => !c.answered).length
+        }
+        return this.clarificationItems.filter(c => c.answered && c.answer_time > this.clarSeen).length
       }
     },
     watch: {
@@ -219,6 +398,7 @@
     beforeDestroy () {
       window.removeEventListener('exam-code-required', this.onExamCodeRequired)
       clearInterval(this.timer)
+      clearInterval(this.clarTimer)
       this.$store.commit(types.CLEAR_CONTEST)
     }
   }
@@ -253,6 +433,29 @@
         width: 200px;
         margin-right: 10px;
       }
+    }
+    .contest-team {
+      margin-top: 12px;
+    }
+    .clarification-badge {
+      margin-left: 8px;
+    }
+    .clarification-form {
+      margin-bottom: 12px;
+      > * {
+        margin-bottom: 8px;
+      }
+    }
+    .clarification-item {
+      border-top: 1px solid rgba(128, 128, 128, 0.3);
+      padding: 12px 0;
+    }
+    .clarification-text,
+    .clarification-answer {
+      white-space: pre-wrap;
+    }
+    .clarification-meta {
+      opacity: 0.7;
     }
   }
 </style>

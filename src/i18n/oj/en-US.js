@@ -282,5 +282,27 @@ export const m = {
   Role_Professor: 'Professor',
   Role_Student: 'Student',
   Rank_Select_Group: 'Select a group',
-  Rank_No_Group: 'You are not in a group, so there is no ranking to show.'
+  Rank_No_Group: 'You are not in a group, so there is no ranking to show.',
+  // Clarifications (OPS-1), teams (OPS-2), one connection (OPS-3)
+  Clarifications: 'Clarifications',
+  Back_to_overview: 'Back to overview',
+  Clarification_placeholder: 'Ask the professors a question about this activity',
+  Ask_clarification: 'Ask',
+  Clarification_question_for_all: 'Question for everybody',
+  Clarification_answer_for_all: 'Answer for everybody',
+  Clarification_answer_placeholder: 'Answer',
+  Publish_clarification: 'Publish',
+  Make_public: 'Public (everybody in the activity sees it)',
+  Your_question: 'Your question',
+  Question: 'Question',
+  Public_answer: 'Public',
+  Private_answer: 'Private',
+  Waiting_answer: 'Waiting for an answer',
+  Send_answer: 'Send answer',
+  Update_answer: 'Update answer',
+  No_clarifications: 'No questions yet.',
+  Your_team: 'Your team',
+  No_team_yet: 'You are not in a team of this activity yet.',
+  Session_busy_exam: 'Your account is open in another place during an exam. Close it or wait 5 minutes.',
+  Session_closed_other_login: 'Your session was closed: you logged in from another place or an admin closed it. Log in again.'
 }
