@@ -3,6 +3,13 @@
     <Col :span="22">
     <Panel :padding="10">
       <div slot="title">{{$t('m.OI_Ranklist')}}</div>
+      <div class="group-select">
+        <Select v-model="groupId" style="width: 320px" :placeholder="$t('m.Rank_Select_Group')"
+                @on-change="onGroupChange">
+          <Option v-for="group in groups" :value="group.id" :key="group.id">{{group.name}}</Option>
+        </Select>
+        <p v-if="!groups.length" class="no-group">{{$t('m.Rank_No_Group')}}</p>
+      </div>
       <div class="echarts">
         <ECharts :options="options" ref="chart" auto-resize></ECharts>
       </div>
@@ -32,6 +39,8 @@
         limit: 30,
         total: 0,
         dataRank: [],
+        groups: [],
+        groupId: null,
         columns: [
           {
             align: 'center',
@@ -151,14 +160,29 @@
       }
     },
     mounted () {
-      this.getRankData(1)
+      this.loadGroups()
     },
     methods: {
+      loadGroups () {
+        api.getMyGroups().then(res => {
+          this.groups = res.data.data
+          if (this.groups.length) {
+            this.groupId = this.groups[0].id
+            this.getRankData(1)
+          }
+        }).catch(() => {})
+      },
+      onGroupChange () {
+        this.getRankData(1)
+      },
       getRankData (page) {
+        if (!this.groupId) {
+          return
+        }
         let offset = (page - 1) * this.limit
         let bar = this.$refs.chart
         bar.showLoading({maskColor: 'rgba(250, 250, 250, 0.8)'})
-        api.getUserRank(offset, this.limit, RULE_TYPE.OI).then(res => {
+        api.getGroupRank(this.groupId, offset, this.limit, RULE_TYPE.OI).then(res => {
           if (page === 1) {
             this.changeCharts(res.data.data.results.slice(0, 10))
           }

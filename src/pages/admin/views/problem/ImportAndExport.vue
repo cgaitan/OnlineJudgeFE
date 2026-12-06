@@ -2,7 +2,7 @@
   <div>
     <div style="padding-bottom: 10px;">
     </div>
-    <panel title="Export Problems (beta)">
+    <panel :title="$t('m.Export_Problems')">
       <div slot="header">
         <el-input
           v-model="keyword"
@@ -56,11 +56,19 @@
         </el-pagination>
       </div>
     </panel>
-    <panel title="Import QDUOJ Problems (beta)">
+    <panel :title="$t('m.Import_QDUOJ_Problems')">
+      <div class="import-bank">
+        <span>{{$t('m.Bank_Target')}}:</span>
+        <el-select v-model="importBank" size="small" style="width: 260px; margin-left: 8px;">
+          <el-option v-for="option in bankOptions" :key="option.value"
+                     :value="option.value" :label="option.label"></el-option>
+        </el-select>
+      </div>
       <el-upload
         ref="QDU"
         action="/api/admin/import_problem"
         name="file"
+        :data="{bank: importBank}"
         :file-list="fileList1"
         :show-file-list="true"
         :with-credentials="true"
@@ -72,9 +80,12 @@
         <el-button size="small" type="primary" icon="el-icon-fa-upload" slot="trigger">Choose File</el-button>
         <el-button style="margin-left: 10px;" size="small" type="success" @click="submitUpload('QDU')">Upload</el-button>
       </el-upload>
+      <p class="prompt-link">
+        <a href="/static/problem-package-prompt.md" target="_blank" rel="noopener">{{$t('m.Download_AI_Prompt')}}</a>
+      </p>
     </panel>
 
-    <panel title="Import FPS Problems (beta)">
+    <panel :title="$t('m.Import_FPS_Problems')">
       <el-upload
         ref="FPS"
         action="/api/admin/import_fps"
@@ -103,6 +114,9 @@
       return {
         fileList1: [],
         fileList2: [],
+        // QDUOJ import target: 'public' or 'group:<id>' (GRP-4)
+        importBank: 'public',
+        groups: [],
         page: 1,
         limit: 10,
         total: 0,
@@ -115,8 +129,23 @@
     },
     mounted () {
       this.getProblems()
+      this.loadGroups()
+    },
+    computed: {
+      bankOptions () {
+        let options = [{value: 'public', label: this.$t('m.Bank_Public')}]
+        for (let group of this.groups) {
+          options.push({value: 'group:' + group.id, label: group.name})
+        }
+        return options
+      }
     },
     methods: {
+      loadGroups () {
+        api.getGroupList({limit: 100}).then(res => {
+          this.groups = res.data.data.results
+        }, () => {})
+      },
       handleSelectionChange (val) {
         this.selected_problems = val
       },

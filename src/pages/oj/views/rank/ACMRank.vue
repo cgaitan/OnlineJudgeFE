@@ -3,6 +3,13 @@
     <Col :span="22">
     <Panel :padding="10">
       <div slot="title">{{$t('m.ACM_Ranklist')}}</div>
+      <div class="group-select">
+        <Select v-model="groupId" style="width: 320px" :placeholder="$t('m.Rank_Select_Group')"
+                @on-change="onGroupChange">
+          <Option v-for="group in groups" :value="group.id" :key="group.id">{{group.name}}</Option>
+        </Select>
+        <p v-if="!groups.length" class="no-group">{{$t('m.Rank_No_Group')}}</p>
+      </div>
       <div class="echarts">
         <ECharts :options="options" ref="chart" auto-resize></ECharts>
       </div>
@@ -33,6 +40,8 @@
         total: 0,
         loadingTable: false,
         dataRank: [],
+        groups: [],
+        groupId: null,
         columns: [
           {
             align: 'center',
@@ -152,15 +161,30 @@
       }
     },
     mounted () {
-      this.getRankData(1)
+      this.loadGroups()
     },
     methods: {
+      loadGroups () {
+        api.getMyGroups().then(res => {
+          this.groups = res.data.data
+          if (this.groups.length) {
+            this.groupId = this.groups[0].id
+            this.getRankData(1)
+          }
+        }).catch(() => {})
+      },
+      onGroupChange () {
+        this.getRankData(1)
+      },
       getRankData (page) {
+        if (!this.groupId) {
+          return
+        }
         let offset = (page - 1) * this.limit
         let bar = this.$refs.chart
         bar.showLoading({maskColor: 'rgba(250, 250, 250, 0.8)'})
         this.loadingTable = true
-        api.getUserRank(offset, this.limit, RULE_TYPE.ACM).then(res => {
+        api.getGroupRank(this.groupId, offset, this.limit, RULE_TYPE.ACM).then(res => {
           this.loadingTable = false
           if (page === 1) {
             this.changeCharts(res.data.data.results.slice(0, 10))

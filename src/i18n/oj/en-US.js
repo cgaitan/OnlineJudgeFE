@@ -265,5 +265,15 @@ export const m = {
   UserHomeserSubmissions: 'Submissions',
   UserHomeScore: 'Score',
   List_Solved_Problems: 'List of solved problems',
-  UserHomeIntro: 'The guy is so lazy that has not solved any problem yet.'
+  UserHomeIntro: 'The guy is so lazy that has not solved any problem yet.',
+  My_Groups: 'My Groups',
+  My_Groups_Name: 'Group',
+  My_Groups_Term: 'Term',
+  My_Groups_Role: 'My Role',
+  My_Groups_Professors: 'Professors',
+  My_Groups_Empty: 'You are not in any group yet.',
+  Role_Professor: 'Professor',
+  Role_Student: 'Student',
+  Rank_Select_Group: 'Select a group',
+  Rank_No_Group: 'You are not in a group, so there is no ranking to show.'
 }

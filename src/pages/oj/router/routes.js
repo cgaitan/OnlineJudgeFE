@@ -6,6 +6,7 @@ import {
   ApplyResetPassword,
   FAQ,
   Home,
+  MyGroups,
   Logout,
   NotFound,
   OIRank,
@@ -112,6 +113,12 @@ export default [
         component: Contest.ACMContestHelper
       }
     ]
+  },
+  {
+    name: 'my-groups',
+    path: '/groups',
+    meta: {title: 'My Groups'},
+    component: MyGroups
   },
   {
     name: 'acm-rank',

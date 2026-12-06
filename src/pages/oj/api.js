@@ -244,13 +244,18 @@ export default {
       data
     })
   },
-  getUserRank (offset, limit, rule = 'acm') {
+  getMyGroups () {
+    return ajax('groups/mine', 'get')
+  },
+  // ranking of one group's students (the global ranking was removed, see .ai/tasks/0007-groups.md)
+  getGroupRank (groupId, offset, limit, rule = 'ACM') {
     let params = {
+      group_id: groupId,
       offset,
       limit,
       rule
     }
-    return ajax('user_rank', 'get', {
+    return ajax('group/rank', 'get', {
       params
     })
   },

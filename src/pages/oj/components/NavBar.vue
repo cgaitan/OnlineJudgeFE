@@ -18,6 +18,10 @@
         <Icon type="ios-pulse-strong"></Icon>
         {{$t('m.NavStatus')}}
       </Menu-item>
+      <Menu-item name="/groups">
+        <Icon type="ios-people"></Icon>
+        {{$t('m.My_Groups')}}
+      </Menu-item>
       <Submenu name="rank">
         <template slot="title">
           <Icon type="podium"></Icon>

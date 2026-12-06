@@ -7,6 +7,20 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dates are YYYY
 
 ### Added
 
+- **Groups** (roadmap GRP-1): admin page `src/pages/admin/views/group/Group.vue` (create and edit groups, add students and professors by username, remove members, list the practice submissions of a group's students). oj page "My groups" (`src/pages/oj/views/group/MyGroups.vue`, navbar).
+- **Problem banks** (GRP-3): the problem list has a bank selector ("Public repository" or one group bank), a Bank column, and "Copy to bank" (`src/pages/admin/views/problem/ProblemList.vue`).
+- **Import into a bank** (GRP-4): the QDUOJ import panel chooses the target bank.
+- **AI prompt for problem packages**: a link on the import page to `static/problem-package-prompt.md`.
+- Per-group ranking: the oj ACM and OI rank pages show one group at a time (`src/pages/oj/views/rank/`).
+
+### Changed
+
+- Import and export panels: "(beta)" removed; panel titles translated (`src/i18n/admin/`).
+
+### Removed
+
+- The global ranking (`/api/user_rank`) and its use on the rank pages. Ranks are per group now (decision 2026-12-05).
+
 - **Spanish (`es-ES`)** for both apps: `src/i18n/oj/es-ES.js`, `src/i18n/admin/es-ES.js`. iView and Element UI built-in strings (pagination, date pickers, empty tables) also in Spanish.
 - **Language switcher in the navbar** (`src/pages/oj/components/NavBar.vue`): a small `en / es / cn` dropdown left of the username, also shown to visitors. Logged-in users save the choice to their profile; visitors keep it in `localStorage['oj-language']` (`setLocale` in `src/i18n/index.js`). Settings > Profile stays in sync.
 - **Dark mode** for the user site and the admin panel, with a VS Code "Dark+" palette. Floating sun/moon button at the bottom-right (`src/components/ThemeToggle.vue`); the choice is kept in `localStorage['oj-theme']` and applied before the first render.

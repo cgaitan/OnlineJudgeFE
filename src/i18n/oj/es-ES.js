@@ -265,5 +265,15 @@ export const m = {
   UserHomeserSubmissions: 'Presentaciones',
   UserHomeScore: 'Puntuación',
   List_Solved_Problems: 'Lista de problemas resueltos',
-  UserHomeIntro: 'La persona es tan perezosa que aún no ha resuelto ningún problema.'
+  UserHomeIntro: 'La persona es tan perezosa que aún no ha resuelto ningún problema.',
+  My_Groups: 'Mis grupos',
+  My_Groups_Name: 'Grupo',
+  My_Groups_Term: 'Periodo',
+  My_Groups_Role: 'Mi rol',
+  My_Groups_Professors: 'Profesores',
+  My_Groups_Empty: 'Todavía no estás en ningún grupo.',
+  Role_Professor: 'Profesor',
+  Role_Student: 'Estudiante',
+  Rank_Select_Group: 'Selecciona un grupo',
+  Rank_No_Group: 'No estás en un grupo, así que no hay ranking que mostrar.'
 }

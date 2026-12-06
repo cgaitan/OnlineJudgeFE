@@ -221,6 +221,52 @@ export default {
       params
     })
   },
+  getGroupList (params) {
+    return ajax('admin/group', 'get', {
+      params
+    })
+  },
+  getGroup (id) {
+    return ajax('admin/group', 'get', {
+      params: {
+        id
+      }
+    })
+  },
+  createGroup (data) {
+    return ajax('admin/group', 'post', {
+      data
+    })
+  },
+  editGroup (data) {
+    return ajax('admin/group', 'put', {
+      data
+    })
+  },
+  addGroupMembers (data) {
+    return ajax('admin/group/member', 'post', {
+      data
+    })
+  },
+  removeGroupMember (groupId, userId) {
+    return ajax('admin/group/member', 'delete', {
+      params: {
+        group_id: groupId,
+        user_id: userId
+      }
+    })
+  },
+  getGroupSubmissions (params) {
+    params = utils.filterEmptyValue(params)
+    return ajax('admin/group/submissions', 'get', {
+      params
+    })
+  },
+  copyProblemToBank (data) {
+    return ajax('admin/problem/copy_to_bank', 'post', {
+      data
+    })
+  },
   compileSPJ (data) {
     return ajax('admin/compile_spj', 'post', {
       data
