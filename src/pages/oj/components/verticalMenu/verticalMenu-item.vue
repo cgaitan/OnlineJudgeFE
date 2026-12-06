@@ -1,5 +1,5 @@
 <template>
-  <li @click.stop="handleClick" :class="{disabled: disabled}">
+  <li @click.stop="handleClick" :class="{disabled: disabled, active: active}">
     <slot></slot>
   </li>
 </template>
@@ -15,6 +15,11 @@
         type: [String, Object]
       },
       disabled: {
+        type: Boolean,
+        default: false
+      },
+      // The section being shown (highlighted until another one is opened)
+      active: {
         type: Boolean,
         default: false
       }
@@ -41,6 +46,13 @@
       color: var(--text-disabled);
       background: var(--bg-secondary);
     }
+  }
+
+  .active {
+    background: var(--bg-tertiary);
+    border-left: 2px solid var(--blue-primary);
+    color: var(--blue-primary);
+    font-weight: bold;
   }
 
   li {

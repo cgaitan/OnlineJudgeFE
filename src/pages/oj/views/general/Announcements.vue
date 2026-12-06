@@ -16,10 +16,16 @@
         <ul class="announcements-container" key="list">
           <li v-for="announcement in announcements" :key="announcement.title">
             <div class="flex-container">
-              <div class="title"><a class="entry" @click="goAnnouncement(announcement)">
-                {{announcement.title}}</a></div>
+              <div class="title">
+                <span v-if="isContest && !announcement.is_read" class="unread-dot"></span>
+                <a class="entry" @click="goAnnouncement(announcement)">{{announcement.title}}</a></div>
               <div class="date">{{announcement.create_time | localtime }}</div>
               <div class="creator"> {{$t('m.By')}} {{announcement.created_by.username}}</div>
+              <div class="read-action">
+                <Button v-if="isContest && !announcement.is_read" size="small" @click="markRead(announcement)">
+                  {{$t('m.Mark_as_read')}}
+                </Button>
+              </div>
             </div>
           </li>
         </ul>
@@ -90,6 +96,15 @@
       goAnnouncement (announcement) {
         this.announcement = announcement
         this.listVisible = false
+        if (this.isContest && !announcement.is_read) {
+          this.markRead(announcement)
+        }
+      },
+      // Reading an announcement (or marking it) clears its red dot in the activity menu
+      markRead (announcement) {
+        api.markAnnouncementRead(this.$route.params.contestID, announcement.id).then(() => {
+          announcement.is_read = true
+        }, () => {})
       },
       goBack () {
         this.listVisible = true
@@ -112,6 +127,16 @@
 </script>
 
 <style scoped lang="less">
+  .unread-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 8px;
+    border-radius: 50%;
+    background: #ed4014;
+    vertical-align: middle;
+  }
+
   .announcements-container {
     margin-top: -10px;
     margin-bottom: 10px;

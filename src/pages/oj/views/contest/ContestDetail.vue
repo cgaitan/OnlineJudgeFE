@@ -16,41 +16,58 @@
               <div slot="extra">
                 <Button size="small" @click="closeClarifications">{{$t('m.Back_to_overview')}}</Button>
               </div>
-              <div class="clarification-form">
-                <Input v-model="clarificationQuestion" type="textarea" :rows="2" :maxlength="1000"
-                       :placeholder="$t('m.Clarification_placeholder')"/>
-                <Button type="info" :loading="clarificationSending" :disabled="!clarificationQuestion.trim()"
-                        @click="askClarification">{{$t('m.Ask_clarification')}}</Button>
-              </div>
-              <div v-if="isAdminClarification" class="clarification-form">
-                <Input v-model="announceQuestion" :maxlength="1000"
-                       :placeholder="$t('m.Clarification_question_for_all')"/>
-                <Input v-model="announceAnswer" type="textarea" :rows="2" :maxlength="2000"
-                       :placeholder="$t('m.Clarification_answer_for_all')"/>
-                <Checkbox v-model="announcePublic">{{$t('m.Make_public')}}</Checkbox>
-                <Button type="info" @click="publishClarification">{{$t('m.Publish_clarification')}}</Button>
-              </div>
-              <div v-for="item in clarificationItems" :key="item.id" class="clarification-item">
-                <p class="clarification-question">
-                  <b>{{item.mine ? $t('m.Your_question') : $t('m.Question')}}</b>
-                  <span v-if="isAdminClarification && item.author" class="clarification-meta"> &middot; {{item.author}}</span>
-                </p>
-                <p class="clarification-text">{{item.question}}</p>
-                <p v-if="item.answered" class="clarification-answer">
-                  <Tag :color="item.is_public ? 'blue' : 'default'">{{item.is_public ? $t('m.Public_answer') : $t('m.Private_answer')}}</Tag>
-                  {{item.answer}}
-                </p>
-                <p v-else class="clarification-meta">{{$t('m.Waiting_answer')}}</p>
-                <div v-if="isAdminClarification" class="clarification-form">
-                  <Input v-model="item.draft" type="textarea" :rows="2" :maxlength="2000"
-                         :placeholder="$t('m.Clarification_answer_placeholder')"/>
-                  <Checkbox v-model="item.draftPublic">{{$t('m.Make_public')}}</Checkbox>
-                  <Button type="info" size="small" @click="answerClarification(item)">
-                    {{item.answered ? $t('m.Update_answer') : $t('m.Send_answer')}}
-                  </Button>
+              <!-- Students: ask here, then see their own questions and their status -->
+              <template v-if="!isAdminClarification">
+                <div class="clarification-section">
+                  <h4>{{$t('m.Ask_a_question')}}</h4>
+                  <div class="clarification-form">
+                    <Input v-model="clarificationQuestion" type="textarea" :rows="2" :maxlength="1000"
+                           :placeholder="$t('m.Clarification_placeholder')"/>
+                    <Button type="info" :loading="clarificationSending" :disabled="!clarificationQuestion.trim()"
+                            @click="askClarification">{{$t('m.Ask_clarification')}}</Button>
+                  </div>
                 </div>
-              </div>
-              <p v-if="!clarificationItems.length" class="clarification-meta">{{$t('m.No_clarifications')}}</p>
+                <div class="clarification-section">
+                  <h4>{{$t('m.My_questions')}}</h4>
+                  <div v-for="item in clarificationItems" :key="item.id" class="clarification-item">
+                    <p class="clarification-question">
+                      <span v-if="item.answered && !item.read" class="unread-dot"></span>
+                      <b>{{$t('m.Your_question')}}</b>
+                      <Tag :color="item.answered ? 'blue' : 'default'">{{item.answered ? $t('m.Answered') : $t('m.Pending')}}</Tag>
+                    </p>
+                    <p class="clarification-text">{{item.question}}</p>
+                    <p v-if="item.answered" class="clarification-answer">{{item.answer}}</p>
+                    <p v-else class="clarification-meta">{{$t('m.Waiting_answer')}}</p>
+                    <Button v-if="item.answered && !item.read" size="small" @click="markRead(item)">
+                      {{$t('m.Mark_as_read')}}
+                    </Button>
+                  </div>
+                  <p v-if="!clarificationItems.length" class="clarification-meta">{{$t('m.No_clarifications')}}</p>
+                </div>
+              </template>
+              <!-- Admins and professors: the list of questions received, each with its answer -->
+              <template v-else>
+                <div class="clarification-section">
+                  <h4>{{$t('m.Questions_received')}}</h4>
+                  <div v-for="item in clarificationItems" :key="item.id" class="clarification-item">
+                    <p class="clarification-question">
+                      <span v-if="!item.read" class="unread-dot"></span>
+                      <b>{{item.author}}</b>
+                      <Tag :color="item.answered ? 'blue' : 'default'">{{item.answered ? $t('m.Answered') : $t('m.Pending')}}</Tag>
+                    </p>
+                    <p class="clarification-text">{{item.question}}</p>
+                    <div class="clarification-form">
+                      <Input v-model="item.draft" type="textarea" :rows="2" :maxlength="2000"
+                             :placeholder="$t('m.Clarification_answer_placeholder')"/>
+                      <Button type="info" size="small" @click="answerClarification(item)">
+                        {{item.answered ? $t('m.Update_answer') : $t('m.Send_answer')}}
+                      </Button>
+                      <Button v-if="!item.read" size="small" @click="markRead(item)">{{$t('m.Mark_as_read')}}</Button>
+                    </div>
+                  </div>
+                  <p v-if="!clarificationItems.length" class="clarification-meta">{{$t('m.No_clarifications')}}</p>
+                </div>
+              </template>
             </Panel>
             <Panel v-show="!clarificationsOpen" :padding="20" shadow>
               <div slot="title">
@@ -89,31 +106,37 @@
     </div>
     <div v-show="showMenu" id="contest-menu">
       <VerticalMenu @on-click="handleRoute">
-        <VerticalMenu-item :route="{name: 'contest-details', params: {contestID: contestID}}">
+        <VerticalMenu-item :active="route_name === 'contest-details' && !clarificationsOpen"
+                           :route="{name: 'contest-details', params: {contestID: contestID}}">
           <Icon type="home"></Icon>
           {{$t('m.Overview')}}
         </VerticalMenu-item>
 
         <VerticalMenu-item :disabled="contestMenuDisabled"
+                           :active="route_name === 'contest-announcement-list'"
                            :route="{name: 'contest-announcement-list', params: {contestID: contestID}}">
           <Icon type="chatbubble-working"></Icon>
           {{$t('m.Announcements')}}
+          <Badge v-if="unreadAnnouncements" dot class="menu-dot"></Badge>
         </VerticalMenu-item>
 
         <VerticalMenu-item :disabled="contestMenuDisabled"
+                           :active="route_name.indexOf('contest-problem') === 0"
                            :route="{name: 'contest-problem-list', params: {contestID: contestID}}">
           <Icon type="ios-photos"></Icon>
           {{$t('m.Problems')}}
         </VerticalMenu-item>
 
-        <VerticalMenu-item name="clarifications" :disabled="contestMenuDisabled">
+        <VerticalMenu-item :disabled="contestMenuDisabled" :active="clarificationsOpen"
+                           route="clarifications">
           <Icon type="chatbubble-working"></Icon>
           {{$t('m.Clarifications')}}
-          <Badge v-if="unreadClarifications" :count="unreadClarifications" class="clarification-badge"></Badge>
+          <Badge v-if="unreadClarifications" dot class="menu-dot"></Badge>
         </VerticalMenu-item>
 
         <VerticalMenu-item v-if="OIContestRealTimePermission"
                            :disabled="contestMenuDisabled"
+                           :active="route_name === 'contest-submission-list'"
                            :route="{name: 'contest-submission-list'}">
           <Icon type="navicon-round"></Icon>
           {{$t('m.Submissions')}}
@@ -121,18 +144,33 @@
 
         <VerticalMenu-item v-if="showRanking"
                            :disabled="contestMenuDisabled"
+                           :active="route_name === 'contest-rank'"
                            :route="{name: 'contest-rank', params: {contestID: contestID}}">
           <Icon type="stats-bars"></Icon>
           {{$t('m.Rankings')}}
         </VerticalMenu-item>
 
         <VerticalMenu-item v-if="showAdminHelper"
+                           :active="route_name === 'acm-helper'"
                            :route="{name: 'acm-helper', params: {contestID: contestID}}">
           <Icon type="ios-paw"></Icon>
           {{$t('m.Admin_Helper')}}
         </VerticalMenu-item>
       </VerticalMenu>
     </div>
+    <!-- A student received an answer: it stays until they close it -->
+    <Modal :value="!!answerPopup" :closable="false" :mask-closable="false" class-name="answer-popup"
+           :title="$t('m.You_received_an_answer')">
+      <div v-if="answerPopup">
+        <p class="clarification-question"><b>{{$t('m.Your_question')}}</b></p>
+        <p class="clarification-text">{{answerPopup.question}}</p>
+        <p class="clarification-question"><b>{{$t('m.Answer')}}</b></p>
+        <p class="clarification-answer">{{answerPopup.answer}}</p>
+      </div>
+      <div slot="footer">
+        <Button type="primary" @click="closeAnswerPopup">{{$t('m.Close')}}</Button>
+      </div>
+    </Modal>
   </div>
 </template>
 
@@ -164,11 +202,11 @@
         clarificationSending: false,
         isAdminClarification: false,
         clarSince: 0,
-        clarSeen: 0,
         clarTimer: null,
-        announceQuestion: '',
-        announceAnswer: '',
-        announcePublic: false,
+        // Answer the student has not closed yet (popup), and the answers already closed
+        answerPopup: null,
+        popupSeenIds: [],
+        unreadAnnouncements: 0,
         columns: [
           {
             title: this.$i18n.t('m.StartAt'),
@@ -237,9 +275,17 @@
         if (!this.$store.getters.isAuthenticated) {
           return
         }
-        this.clarSeen = Number(window.localStorage.getItem('clarifications-seen-' + this.contestID) || 0)
+        this.poll()
+        this.clarTimer = setInterval(this.poll, 20000)
+      },
+      poll () {
         this.loadClarifications()
-        this.clarTimer = setInterval(this.loadClarifications, 20000)
+        this.loadAnnouncementUnread()
+      },
+      loadAnnouncementUnread () {
+        api.getAnnouncementUnread(this.contestID).then(res => {
+          this.unreadAnnouncements = res.data.data.unread
+        }, () => {})
       },
       // Polling (no websockets): only the rows changed since the last answer come back
       loadClarifications () {
@@ -248,6 +294,7 @@
           this.isAdminClarification = data.is_admin
           this.clarSince = data.server_time
           data.results.forEach(item => this.mergeClarification(item))
+          this.checkAnswerPopup()
         }, () => {
           // Not allowed to see this activity any more: stop asking
           clearInterval(this.clarTimer)
@@ -258,8 +305,7 @@
         const index = this.clarificationItems.findIndex(c => c.id === item.id)
         const previous = index >= 0 ? this.clarificationItems[index] : null
         const merged = Object.assign({}, item, {
-          draft: previous ? previous.draft : (item.answer || ''),
-          draftPublic: previous ? previous.draftPublic : item.is_public
+          draft: previous ? previous.draft : (item.answer || '')
         })
         if (previous) {
           this.clarificationItems.splice(index, 1, merged)
@@ -273,7 +319,7 @@
           return
         }
         this.clarificationSending = true
-        api.askClarification(this.contestID, question, '', false).then(res => {
+        api.askClarification(this.contestID, question).then(res => {
           this.clarificationQuestion = ''
           this.clarificationSending = false
           this.mergeClarification(res.data.data)
@@ -281,40 +327,43 @@
           this.clarificationSending = false
         })
       },
-      // Admins: a question and its answer published at once, public or private
-      publishClarification () {
-        const question = this.announceQuestion.trim()
-        const answer = this.announceAnswer.trim()
-        if (!question || !answer) {
-          return
-        }
-        api.askClarification(this.contestID, question, answer, this.announcePublic).then(res => {
-          this.announceQuestion = ''
-          this.announceAnswer = ''
-          this.announcePublic = false
-          this.mergeClarification(res.data.data)
-        }, () => {})
-      },
       answerClarification (item) {
         const answer = (item.draft || '').trim()
         if (!answer) {
           return
         }
-        api.answerClarification(this.contestID, item.id, answer, item.draftPublic).then(res => {
+        api.answerClarification(this.contestID, item.id, answer).then(res => {
           this.mergeClarification(res.data.data)
         }, () => {})
       },
+      // Marks a question (admin) or an answer (student) as read; the red dot goes away
+      markRead (item) {
+        api.markClarificationRead(this.contestID, item.id).then(() => {
+          item.read = true
+        }, () => {})
+      },
+      // The popup: the next answer the student has not closed yet
+      checkAnswerPopup () {
+        if (this.answerPopup || this.isAdminClarification) {
+          return
+        }
+        const next = this.clarificationItems.find(c => c.answered && !c.read && this.popupSeenIds.indexOf(c.id) < 0)
+        if (next) {
+          this.answerPopup = next
+        }
+      },
+      closeAnswerPopup () {
+        const item = this.answerPopup
+        this.answerPopup = null
+        this.popupSeenIds.push(item.id)
+        this.markRead(item)
+        this.checkAnswerPopup()
+      },
       openClarifications () {
         this.clarificationsOpen = true
-        this.markClarificationsSeen()
       },
       closeClarifications () {
         this.clarificationsOpen = false
-        this.markClarificationsSeen()
-      },
-      markClarificationsSeen () {
-        this.clarSeen = Date.now() / 1000
-        window.localStorage.setItem('clarifications-seen-' + this.contestID, String(this.clarSeen))
       },
       onExamCodeRequired (event) {
         this.examCodeIndex = event.detail.index
@@ -380,12 +429,12 @@
       showAdminHelper () {
         return this.isContestAdmin && this.contestRuleType === 'ACM'
       },
-      // Admins: unanswered questions. Participants: answers that arrived after the panel was last opened
+      // Admins: questions not read yet. Students: answers not read yet
       unreadClarifications () {
         if (this.isAdminClarification) {
-          return this.clarificationItems.filter(c => !c.answered).length
+          return this.clarificationItems.filter(c => !c.read).length
         }
-        return this.clarificationItems.filter(c => c.answered && c.answer_time > this.clarSeen).length
+        return this.clarificationItems.filter(c => c.answered && !c.read).length
       }
     },
     watch: {
@@ -413,6 +462,17 @@
     font-size: 16px;
   }
 
+  .answer-popup {
+    /deep/ .ivu-modal-header {
+      background: var(--blue-primary);
+      color: #fff;
+      border-radius: 4px 4px 0 0;
+    }
+    /deep/ .ivu-modal-header-inner {
+      color: #fff;
+    }
+  }
+
   .flex-container {
     #contest-main {
       flex: 1 1;
@@ -437,8 +497,23 @@
     .contest-team {
       margin-top: 12px;
     }
-    .clarification-badge {
+    .menu-dot {
       margin-left: 8px;
+    }
+    .clarification-section {
+      margin-bottom: 24px;
+      h4 {
+        margin-bottom: 10px;
+      }
+    }
+    .unread-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      margin-right: 8px;
+      border-radius: 50%;
+      background: #ed4014;
+      vertical-align: middle;
     }
     .clarification-form {
       margin-bottom: 12px;

@@ -10,7 +10,6 @@ import {
   Points,
   Logout,
   NotFound,
-  OIRank,
   Problem,
   ProblemList,
   ResetPassword,
@@ -132,12 +131,6 @@ export default [
     path: '/acm-rank',
     meta: {title: 'ACM Rankings'},
     component: ACMRank
-  },
-  {
-    name: 'oi-rank',
-    path: '/oi-rank',
-    meta: {title: 'OI Rankings'},
-    component: OIRank
   },
   {
     name: 'user-home',

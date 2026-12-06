@@ -12,7 +12,6 @@
               </span>
               <Dropdown-menu slot="list">
                 <Dropdown-item name="">{{$t('m.All')}}</Dropdown-item>
-                <Dropdown-item name="OI">{{$t('m.OI')}}</Dropdown-item>
                 <Dropdown-item name="ACM">{{$t('m.ACM')}}</Dropdown-item>
               </Dropdown-menu>
             </Dropdown>

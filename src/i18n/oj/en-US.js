@@ -267,6 +267,8 @@ export const m = {
   Partial_Accepted: 'Partial Accepted',
   Compile_Error: 'Compile Error',
   Rejudge: 'Rejudge',
+  Rejudge_contest_title: 'Rejudge this activity submission?',
+  Rejudge_contest_warning: 'The submission is judged again and the whole activity ranking and its problem statistics are recalculated. Participants will see new scores and times, and the order may change. Use it only when the error was administrative (for example a test case or a badly configured problem), not a mistake of the team.',
   Ranking_frozen_notice: 'The ranking is frozen: results made in the last minutes are hidden until the activity ends.',
   // UserHome.vue
   UserHomeSolved: 'Solved',
@@ -312,6 +314,13 @@ export const m = {
   Rank_No_Group: 'You are not in a group, so there is no ranking to show.',
   // Clarifications (OPS-1), teams (OPS-2), one connection (OPS-3)
   Clarifications: 'Clarifications',
+  Ask_a_question: 'Ask a question',
+  My_questions: 'My questions',
+  Questions_received: 'Questions received',
+  Answered: 'Answered',
+  Mark_as_read: 'Mark as read',
+  You_received_an_answer: 'You received an answer',
+  Answer: 'Answer',
   Back_to_overview: 'Back to overview',
   Clarification_placeholder: 'Ask the professors a question about this activity',
   Ask_clarification: 'Ask',

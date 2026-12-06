@@ -267,6 +267,8 @@ export const m = {
   Partial_Accepted: 'Aceptado Parcialmente',
   Compile_Error: 'Error de Compilación',
   Rejudge: 'Rejuzgar',
+  Rejudge_contest_title: '¿Rejuzgar este envío de la actividad?',
+  Rejudge_contest_warning: 'Se vuelve a juzgar el envío y se recalcula toda la clasificación de la actividad y las estadísticas de sus problemas. Los participantes verán los puntos y tiempos nuevos, y el orden puede cambiar. Úsalo solo si el error fue administrativo (por ejemplo, un caso de prueba o un problema mal configurado), no un error del equipo.',
   Ranking_frozen_notice: 'El ranking está congelado: los resultados de los últimos minutos se ocultan hasta que termine la actividad.',
   // UserHome.vue
   UserHomeSolved: 'Resuelto',
@@ -312,6 +314,13 @@ export const m = {
   Rank_No_Group: 'No estás en un grupo, así que no hay ranking que mostrar.',
   // Aclaraciones (OPS-1), equipos (OPS-2), una sola conexión (OPS-3)
   Clarifications: 'Aclaraciones',
+  Ask_a_question: 'Hacer una pregunta',
+  My_questions: 'Mis preguntas',
+  Questions_received: 'Preguntas recibidas',
+  Answered: 'Respondida',
+  Mark_as_read: 'Marcar como leída',
+  You_received_an_answer: 'Recibiste una respuesta',
+  Answer: 'Respuesta',
   Back_to_overview: 'Volver a la descripción',
   Clarification_placeholder: 'Pregunta a los profesores sobre esta actividad',
   Ask_clarification: 'Preguntar',

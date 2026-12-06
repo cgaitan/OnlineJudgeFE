@@ -216,23 +216,47 @@ export default {
       }
     })
   },
-  askClarification (contestID, question, answer, isPublic) {
+  // Students ask; nothing is public
+  askClarification (contestID, question) {
     return ajax('contest/clarifications', 'post', {
       data: {
         contest_id: contestID,
-        question,
-        answer,
-        is_public: isPublic
+        question
       }
     })
   },
-  answerClarification (contestID, id, answer, isPublic) {
+  // Admins answer privately, to the student who asked
+  answerClarification (contestID, id, answer) {
     return ajax('contest/clarification/answer', 'post', {
       data: {
         contest_id: contestID,
         id,
-        answer,
-        is_public: isPublic
+        answer
+      }
+    })
+  },
+  // Marks a question (admin) or an answer (student) as read
+  markClarificationRead (contestID, id) {
+    return ajax('contest/clarification/read', 'post', {
+      data: {
+        contest_id: contestID,
+        id
+      }
+    })
+  },
+  // Announcements of an activity: read marks and the red dot count
+  markAnnouncementRead (contestID, id) {
+    return ajax('contest/announcement/read', 'post', {
+      data: {
+        contest_id: contestID,
+        id
+      }
+    })
+  },
+  getAnnouncementUnread (contestID) {
+    return ajax('contest/announcement/unread', 'get', {
+      params: {
+        contest_id: contestID
       }
     })
   },

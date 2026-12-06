@@ -34,9 +34,6 @@
         <Menu-item name="/acm-rank">
           {{$t('m.ACM_Rank')}}
         </Menu-item>
-        <Menu-item name="/oi-rank">
-          {{$t('m.OI_Rank')}}
-        </Menu-item>
       </Submenu>
       <Submenu name="about">
         <template slot="title">

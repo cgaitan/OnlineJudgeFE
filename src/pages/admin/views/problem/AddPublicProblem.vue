@@ -21,13 +21,18 @@
         prop="title">
       </el-table-column>
       <el-table-column
+        label="Type"
+        width="100"
+        prop="rule_type">
+      </el-table-column>
+      <el-table-column
         label="option"
         align="center"
         width="100"
         fixed="right">
         <template slot-scope="{row}">
           <icon-btn icon="plus" name="Add the problem"
-                    @click.native="handleAddProblem(row.id)"></icon-btn>
+                    @click.native="handleAddProblem(row)"></icon-btn>
         </template>
       </el-table-column>
     </el-table>
@@ -68,11 +73,13 @@
     methods: {
       getPublicProblem (page) {
         this.loading = true
+        // for_copy: every visible public problem (any professor), all rule types.
+        // The type column shows which ones this activity cannot take.
         let params = {
           keyword: this.keyword,
           offset: (page - 1) * this.limit,
           limit: this.limit,
-          rule_type: this.contest.rule_type
+          for_copy: 1
         }
         api.getProblemList(params).then(res => {
           this.loading = false
@@ -81,10 +88,14 @@
         }).catch(() => {
         })
       },
-      handleAddProblem (problemID) {
+      handleAddProblem (row) {
+        if (row.rule_type !== this.contest.rule_type) {
+          this.$message.error(`Problem type (${row.rule_type}) does not match the activity type (${this.contest.rule_type})`)
+          return
+        }
         this.$prompt('Please input display id for the contest problem', 'confirm').then(({value}) => {
           let data = {
-            problem_id: problemID,
+            problem_id: row.id,
             contest_id: this.contestID,
             display_id: value
           }

@@ -53,6 +53,8 @@
     },
     data () {
       return {
+        silentRefresh: false,
+        refreshTimer: null,
         formFilter: {
           myself: false,
           result: '',
@@ -180,12 +182,27 @@
     },
     mounted () {
       this.init()
+      // Activities: the status of a submission changes after a rejudge; keep the list current
+      if (this.contestID) {
+        this.refreshTimer = setInterval(this.refreshSilently, 20000)
+      }
       this.JUDGE_STATUS = Object.assign({}, JUDGE_STATUS)
       // 去除submitting的状态 和 两个
       delete this.JUDGE_STATUS['9']
       delete this.JUDGE_STATUS['2']
     },
+    beforeDestroy () {
+      clearInterval(this.refreshTimer)
+    },
     methods: {
+      // Reloads the current page without the table's loading state; skipped while a rejudge is running
+      refreshSilently () {
+        if (this.loadingTable || this.submissions.some(row => row.loading)) {
+          return
+        }
+        this.silentRefresh = true
+        this.getSubmissions()
+      },
       init () {
         this.contestID = this.$route.params.contestID
         let query = this.$route.query
@@ -209,12 +226,16 @@
         }
       },
       getSubmissions () {
+        const silent = this.silentRefresh
+        this.silentRefresh = false
         let params = this.buildQuery()
         params.contest_id = this.contestID
         params.problem_id = this.problemID
         let offset = (this.page - 1) * this.limit
         let func = this.contestID ? 'getContestSubmissionList' : 'getSubmissionList'
-        this.loadingTable = true
+        if (!silent) {
+          this.loadingTable = true
+        }
         api[func](offset, this.limit, params).then(res => {
           let data = res.data.data
           for (let v of data.results) {
@@ -278,7 +299,21 @@
         this.page = 1
         this.changeRoute()
       },
+      // In an activity the ranking changes: the admin confirms first
       handleRejudge (id, index) {
+        if (!this.contestID) {
+          this.doRejudge(id, index)
+          return
+        }
+        this.$Modal.confirm({
+          title: this.$i18n.t('m.Rejudge_contest_title'),
+          content: this.$i18n.t('m.Rejudge_contest_warning'),
+          okText: this.$i18n.t('m.Rejudge'),
+          cancelText: this.$i18n.t('m.Cancel'),
+          onOk: () => this.doRejudge(id, index)
+        })
+      },
+      doRejudge (id, index) {
         this.submissions[index].loading = true
         api.submissionRejudge(id).then(res => {
           this.submissions[index].loading = false
@@ -304,7 +339,11 @@
         return this.formFilter.result === '' ? this.$i18n.t('m.Status') : this.$i18n.t('m.' + JUDGE_STATUS[this.formFilter.result].name.replace(/ /g, '_'))
       },
       rejudgeColumnVisible () {
-        return !this.contestID && this.user.admin_type === USER_TYPE.SUPER_ADMIN
+        // In an activity: professors and admins (the server checks that they run the activity)
+        if (this.contestID) {
+          return this.isContestAdmin || this.user.admin_type === USER_TYPE.ADMIN
+        }
+        return this.user.admin_type === USER_TYPE.SUPER_ADMIN || this.user.admin_type === USER_TYPE.ADMIN
       }
     },
     watch: {
