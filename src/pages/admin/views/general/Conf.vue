@@ -79,6 +79,37 @@
       </el-form>
       <save @click.native="saveWebsiteConfig"></save>
     </Panel>
+
+    <!-- Branding (task 0012): logos for both themes, favicon, and the "Powered by" line -->
+    <Panel :title="$t('m.Branding')">
+      <p class="brand-hint">{{ $t('m.Branding_hint') }}</p>
+      <el-row :gutter="20">
+        <el-col :span="8" v-for="item in brandItems" :key="item.kind">
+          <div class="brand-box">
+            <div class="brand-title">{{ $t(item.label) }}</div>
+            <p class="brand-hint">{{ $t(item.hint) }}</p>
+            <div class="brand-preview">
+              <img v-if="websiteConfig[item.option]" :src="websiteConfig[item.option]" :alt="item.kind"/>
+              <span v-else class="brand-none">{{ $t('m.No_image_uploaded') }}</span>
+            </div>
+            <el-upload action="" :auto-upload="false" :show-file-list="false"
+                       accept="image/png,image/jpeg,image/webp"
+                       :on-change="file => uploadBrand(item, file.raw)">
+              <el-button size="small" type="primary" icon="el-icon-fa-upload">{{ $t('m.Upload_image') }}</el-button>
+            </el-upload>
+            <el-button v-if="websiteConfig[item.option]" size="small" @click="removeBrand(item)">
+              {{ $t('m.Remove_image') }}
+            </el-button>
+          </div>
+        </el-col>
+      </el-row>
+      <el-form label-position="left" label-width="auto" :model="websiteConfig" class="brand-switch">
+        <el-form-item :label="$t('m.Powered_by_line')">
+          <el-switch v-model="websiteConfig.brand_show_powered_by"></el-switch>
+        </el-form-item>
+      </el-form>
+      <save @click.native="saveWebsiteConfig"></save>
+    </Panel>
   </div>
 </template>
 
@@ -99,7 +130,12 @@
           email: 'email@example.com',
           tls: true
         },
-        websiteConfig: {}
+        websiteConfig: {},
+        brandItems: [
+          {kind: 'logo_light', option: 'brand_logo_light', label: 'm.Logo_light', hint: 'm.Logo_hint'},
+          {kind: 'logo_dark', option: 'brand_logo_dark', label: 'm.Logo_dark', hint: 'm.Logo_hint'},
+          {kind: 'favicon', option: 'brand_favicon', label: 'm.Favicon', hint: 'm.Favicon_hint'}
+        ]
       }
     },
     mounted () {
@@ -148,7 +184,67 @@
         api.editWebsiteConfig(this.websiteConfig).then(() => {
         }).catch(() => {
         })
+      },
+      uploadBrand (item, file) {
+        api.uploadBranding(item.kind, file).then(res => {
+          this.$set(this.websiteConfig, item.option, res.data.data.path)
+          this.$success(this.$t('m.Branding_uploaded'))
+        }).catch(() => {
+        })
+      },
+      removeBrand (item) {
+        api.deleteBranding(item.kind).then(() => {
+          this.$set(this.websiteConfig, item.option, '')
+          this.$success(this.$t('m.Branding_removed'))
+        }).catch(() => {
+        })
       }
     }
   }
 </script>
+
+<style lang="less" scoped>
+  .brand-hint {
+    color: #7a7a7a;
+    font-size: 13px;
+  }
+
+  .brand-box {
+    border: 1px solid #e4e7ed;
+    border-radius: 4px;
+    padding: 12px;
+    margin-bottom: 16px;
+  }
+
+  .brand-title {
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .brand-preview {
+    height: 90px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 10px 0;
+    background: repeating-conic-gradient(#f4f4f4 0% 25%, #ffffff 0% 50%) 50% / 16px 16px;
+    border-radius: 4px;
+    overflow: hidden;
+
+    img {
+      max-height: 80px;
+      max-width: 100%;
+      object-fit: contain;
+    }
+  }
+
+  .brand-none {
+    color: #909399;
+    font-size: 13px;
+  }
+
+  .brand-switch {
+    margin-top: 8px;
+  }
+</style>
+

@@ -105,7 +105,7 @@
 
   #header {
     text-align: right;
-    padding-left: 210px;
+    padding-left: 275px;
     padding-right: 30px;
     line-height: 50px;
     height: 50px;
@@ -120,7 +120,7 @@
   .content-app {
     padding-top: 20px;
     padding-right: 10px;
-    padding-left: 210px;
+    padding-left: 275px;
   }
 
   .footer {

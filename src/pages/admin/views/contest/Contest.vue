@@ -1,6 +1,6 @@
 <template>
   <div class="view">
-    <Panel :title="title">
+    <Panel :title="$t(title)">
       <el-form label-position="top">
         <el-row :gutter="20">
           <el-col :span="24">
@@ -101,6 +101,7 @@
           </el-col>
           <el-col :span="24">
             <el-form-item :label="$t('m.Allowed_IP_Ranges')">
+              <div class="form-hint">{{$t('m.Allowed_IP_Ranges_hint')}}</div>
               <div v-for="(range, index) in contest.allowed_ip_ranges" :key="index">
                 <el-row :gutter="20" style="margin-bottom: 15px">
                   <el-col :span="8">
@@ -159,7 +160,7 @@
     },
     data () {
       return {
-        title: 'Create Contest',
+        title: 'm.Create_Activity',
         groupOptions: [],
         teams: [],
         teamForm: {id: null, name: '', usernames: ''},
@@ -256,7 +257,7 @@
         this.groupOptions = res.data.data.results
       }).catch(() => {})
       if (this.$route.name === 'edit-contest') {
-        this.title = 'Edit Contest'
+        this.title = 'm.Edit_Activity'
         this.disableRuleType = true
         api.getContest(this.$route.params.contestId).then(res => {
           let data = res.data.data

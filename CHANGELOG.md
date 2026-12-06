@@ -7,6 +7,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dates are YYYY
 
 ### Added
 
+- **Platform branding** (task 0012, for a class deployment): the super admin uploads a logo for the light theme and one for the dark theme, and a favicon, from System Config > Branding (`src/pages/admin/views/general/Conf.vue`). PNG, JPG or WebP up to 512 KB, checked by content; SVG is refused. Files are kept in `/data/public/branding` and served by nginx under `/public`. The logo replaces the name in the student top bar and the admin side menu; the name (`website_name`) is still shown when there is no logo. The "Powered by OnlineJudge" line of the footer can be hidden; the footer text stays editable. Shared helper: `src/utils/branding.js`.
+- **Frozen-ranking banner** (task 0012): the student's ACM and OI ranking pages say that the ranking is frozen (`src/pages/oj/views/contest/children/`).
 - **Judge feedback and board freeze** (roadmap JDG-2, JDG-3, task 0011):
   - **Kotlin 1.9.24** is a language of the ICPC profile (tag `icpc`), like Java and C++. Competitors get it.
   - **ACM failed test case**: the student sees the first failed case (number, verdict, time, memory) like the OI table. Practice always shows it; an activity shows it when its admin turns on "Show the failed test case (ACM)" (`src/pages/admin/views/contest/Contest.vue`). Exams show it only after they end.
@@ -33,6 +35,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dates are YYYY
 
 - Workshops and exams show no ranking to students; the rank tab is for their professors only (ROADMAP ACT-3).
 - Import and export panels: "(beta)" removed; panel titles translated (`src/i18n/admin/`).
+- Admin menu: "Competencia" is "Actividades", with "Lista de actividades" and "Crear actividad" (English: Activities, Activity List, Create Activity). The form titles are translated too. The activity form has examples for the freeze and the allowed IP ranges (`src/i18n/admin/`, `src/pages/admin/views/contest/Contest.vue`).
+- While the board is frozen, students do not see the accepted and submission counts of the activity's problems (task 0012, decision 4); professors do.
 
 ### Removed
 

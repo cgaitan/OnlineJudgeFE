@@ -29,6 +29,7 @@
     <div v-show="showChart" class="echarts">
       <ECharts :options="options" ref="chart" auto-resize></ECharts>
     </div>
+    <Alert v-if="frozen" type="warning" show-icon>{{$t('m.Ranking_frozen_notice')}}</Alert>
     <Table ref="tableRank" class="auto-resize" :columns="columns" :data="dataRank" disabled-hover></Table>
     <Pagination :total="total"
                 :page-size.sync="limit"

@@ -1,7 +1,11 @@
 <template>
   <div id="header">
     <Menu theme="light" mode="horizontal" @on-select="handleRoute" :active-name="activeMenu" class="oj-menu">
-      <div class="logo"><span>{{website.website_name}}</span></div>
+      <div class="logo">
+        <!-- Logo of the active theme when the admin uploaded one (task 0012), else the name -->
+        <img v-if="logo" :src="logo" :alt="website.website_name" class="brand-logo"/>
+        <span v-else>{{website.website_name}}</span>
+      </div>
       <Menu-item name="/">
         <Icon type="home"></Icon>
         {{$t('m.Home')}}
@@ -105,6 +109,7 @@
   import api from '@oj/api'
   import { types } from '@/store'
   import { languages, setLocale } from '@/i18n'
+  import { logoFor } from '@/utils/branding'
 
   // Languages offered by the quick switcher, with the short label shown in the bar.
   const SHORT_LANG = {
@@ -168,7 +173,10 @@
       }
     },
     computed: {
-      ...mapGetters(['website', 'modalStatus', 'user', 'isAuthenticated', 'isAdminRole']),
+      ...mapGetters(['website', 'modalStatus', 'user', 'isAuthenticated', 'isAdminRole', 'theme']),
+      logo () {
+        return logoFor(this.website, this.theme)
+      },
       // 跟随路由变化
       activeMenu () {
         return '/' + this.$route.path.split('/')[1]
@@ -217,6 +225,14 @@
       font-size: 20px;
       float: left;
       line-height: 60px;
+    }
+
+    .brand-logo {
+      display: block;
+      height: 44px;
+      max-width: 240px;
+      margin-top: 8px;
+      object-fit: contain;
     }
 
     .user-area {

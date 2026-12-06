@@ -141,6 +141,19 @@ export default {
       data
     })
   },
+  // Public website settings (name, footer, logos), read by the side menu and the favicon (task 0012)
+  getPublicWebsite () {
+    return ajax('website', 'get')
+  },
+  uploadBranding (kind, file) {
+    const data = new window.FormData()
+    data.append('kind', kind)
+    data.append('image', file)
+    return ajax('admin/branding', 'post', {data})
+  },
+  deleteBranding (kind) {
+    return ajax('admin/branding', 'delete', {params: {kind}})
+  },
   getJudgeServer () {
     return ajax('admin/judge_server', 'get')
   },

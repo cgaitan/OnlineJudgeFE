@@ -267,6 +267,7 @@ export const m = {
   Partial_Accepted: 'Partial Accepted',
   Compile_Error: 'Compile Error',
   Rejudge: 'Rejudge',
+  Ranking_frozen_notice: 'The ranking is frozen: results made in the last minutes are hidden until the activity ends.',
   // UserHome.vue
   UserHomeSolved: 'Solved',
   UserHomeserSubmissions: 'Submissions',

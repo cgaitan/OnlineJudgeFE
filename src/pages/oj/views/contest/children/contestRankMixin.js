@@ -8,6 +8,11 @@ export default {
   components: {
     ScreenFull
   },
+  data () {
+    return {
+      frozen: false
+    }
+  },
   methods: {
     getContestRankData (page = 1, refresh = false) {
       let offset = (page - 1) * this.limit
@@ -25,6 +30,8 @@ export default {
           this.$refs.chart.hideLoading()
         }
         this.total = res.data.data.total
+        // Board freeze (task 0011): the API says when the ranking stands still for students
+        this.frozen = res.data.data.frozen === true
         if (page === 1) {
           this.applyToChart(res.data.data.results.slice(0, 10))
         }

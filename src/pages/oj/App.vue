@@ -8,7 +8,8 @@
       </transition>
       <div class="footer">
         <p v-html="website.website_footer"></p>
-        <p>Powered by <a href="https://github.com/QingdaoU/OnlineJudge">OnlineJudge</a>
+        <!-- Hidden by the admin (Settings > Branding, task 0012); the footer text above stays editable -->
+        <p v-if="website.brand_show_powered_by !== false">Powered by <a href="https://github.com/QingdaoU/OnlineJudge">OnlineJudge</a>
           <span v-if="version">&nbsp; Version: {{ version }}</span>
         </p>
       </div>
@@ -21,6 +22,7 @@
   import { mapActions, mapState } from 'vuex'
   import NavBar from '@oj/components/NavBar.vue'
   import ThemeToggle from '~/ThemeToggle.vue'
+  import { applyFavicon } from '@/utils/branding'
 
   export default {
     name: 'app',
@@ -51,6 +53,7 @@
     watch: {
       'website' () {
         this.changeDomTitle()
+        applyFavicon(this.website.brand_favicon)
       },
       '$route' () {
         this.changeDomTitle()

@@ -2,7 +2,10 @@
   <el-menu class="vertical_menu"
            :router="true" :default-active="currentPath">
     <div class="logo">
-      <img src="../../../assets/logo.svg" alt="oj admin"/>
+      <!-- The logo uploaded in System Config > Branding (task 0012), else the default rocket -->
+      <img v-if="logo" :src="logo" :alt="website.website_name" class="brand-logo"/>
+      <img v-else src="../../../assets/logo.svg" alt="oj admin"/>
+      <div v-if="website.website_name" class="brand-name">{{website.website_name}}</div>
     </div>
     <el-menu-item index="/"><i class="el-icon-fa-dashboard"></i>{{$t('m.Dashboard')}}</el-menu-item>
     <el-submenu v-if="isSuperAdmin" index="general">
@@ -31,19 +34,33 @@
 
 <script>
   import {mapGetters} from 'vuex'
+  import api from '../api'
+  import { logoFor, applyFavicon } from '@/utils/branding'
 
   export default {
     name: 'SideMenu',
     data () {
       return {
-        currentPath: ''
+        currentPath: '',
+        website: {}
       }
     },
     mounted () {
       this.currentPath = this.$route.path
+      api.getPublicWebsite().then(res => {
+        this.website = res.data.data
+        applyFavicon(this.website.brand_favicon)
+        if (this.website.website_name_shortcut) {
+          document.title = this.website.website_name_shortcut + ' | Admin'
+        }
+      }).catch(() => {
+      })
     },
     computed: {
-      ...mapGetters(['user', 'isSuperAdmin', 'hasProblemPermission'])
+      ...mapGetters(['user', 'isSuperAdmin', 'hasProblemPermission', 'theme']),
+      logo () {
+        return logoFor(this.website, this.theme)
+      }
     }
   }
 </script>
@@ -51,7 +68,7 @@
 <style scoped lang="less">
   .vertical_menu {
     overflow: auto;
-    width: 205px;
+    width: 270px;
     height: 100%;
     position: fixed !important;
     z-index: 100;
@@ -67,6 +84,22 @@
         border: 3px solid #fff;
         width: 75px;
         height: 75px;
+      }
+      // An uploaded logo is a wide image: no circle, width follows the logo
+      img.brand-logo {
+        background: none;
+        border: none;
+        border-radius: 0;
+        width: auto;
+        height: auto;
+        max-width: 180px;
+        max-height: 75px;
+        object-fit: contain;
+      }
+      .brand-name {
+        margin-top: 8px;
+        color: var(--text-primary);
+        font-size: 14px;
       }
     }
   }
