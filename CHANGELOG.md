@@ -7,6 +7,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dates are YYYY
 
 ### Added
 
+- **Judge feedback and board freeze** (roadmap JDG-2, JDG-3, task 0011):
+  - **Kotlin 1.9.24** is a language of the ICPC profile (tag `icpc`), like Java and C++. Competitors get it.
+  - **ACM failed test case**: the student sees the first failed case (number, verdict, time, memory) like the OI table. Practice always shows it; an activity shows it when its admin turns on "Show the failed test case (ACM)" (`src/pages/admin/views/contest/Contest.vue`). Exams show it only after they end.
+  - **Board freeze**: "Freeze the scoreboard (minutes before the end)" in the activity form. Students see the ranking as it was at the freeze until the end; admins and professors see the live ranking. The rank page reports `frozen` (the oj page does not show a banner yet).
+  - **Professors see the failed attempts** of their groups' activities (code and verdict), not only the creator of the contest.
 - **Points** (roadmap PTS-1 and PTS-2, task 0010): points are per group. A student earns them with the first Accepted of a practice problem of the group (the group's table per difficulty, or an override per problem), and sees the balance of each group at `/points` (the user menu shows the total).
   - **Professor** (`src/pages/admin/views/group/GroupPoints.vue`, the "Points" button of each group): the table per difficulty, the practice problems, each student's balance, earned and spent, and redemptions: a bonus for a quiz or exam with a required reason, never more than the student's balance.
   - **Hints** (`src/pages/oj/components/Hints.vue`, practice problems only): buy a test case marked for sale with the points of one group; the price is set per test case in the admin problem form.

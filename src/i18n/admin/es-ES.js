@@ -216,6 +216,10 @@ export const m = {
   Download_AI_Prompt: 'Descargar el prompt de IA para crear problemas (problem-package-prompt.md)',
   // Equipos (OPS-2) e informe por IP (OPS-4)
   Team_mode: 'Modo equipos (equipos de 2 o 3 estudiantes)',
+  Show_failed_case: 'Mostrar el caso fallido (ACM)',
+  Show_failed_case_hint: 'El estudiante ve número de caso, veredicto, tiempo y memoria. Los exámenes lo muestran solo al terminar.',
+  Freeze_minutes: 'Congelar el marcador (minutos antes del final)',
+  Freeze_minutes_hint: '0 = sin congelar. El estudiante ve el ranking como estaba al congelar hasta el final.',
   Teams: 'Equipos',
   No_teams: 'Todavía no hay equipos.',
   Team_name: 'Nombre del equipo',

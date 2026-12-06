@@ -216,6 +216,10 @@ export const m = {
   Download_AI_Prompt: 'Download the AI prompt for creating problems (problem-package-prompt.md)',
   // Teams (OPS-2) and IP report (OPS-4)
   Team_mode: 'Team mode (teams of 2 or 3 students)',
+  Show_failed_case: 'Show the failed test case (ACM)',
+  Show_failed_case_hint: 'Students see the case number, verdict, time and memory. Exams show it only after they end.',
+  Freeze_minutes: 'Freeze the scoreboard (minutes before the end)',
+  Freeze_minutes_hint: '0 = no freeze. Students see the ranking as it was at the freeze until the end.',
   Teams: 'Teams',
   No_teams: 'No teams yet.',
   Team_name: 'Team name',

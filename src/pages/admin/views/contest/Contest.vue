@@ -87,6 +87,18 @@
               <el-switch v-model="contest.team_mode"></el-switch>
             </el-form-item>
           </el-col>
+          <el-col :span="8">
+            <el-form-item :label="$t('m.Show_failed_case')">
+              <el-switch v-model="contest.show_failed_case"></el-switch>
+              <div class="form-hint">{{$t('m.Show_failed_case_hint')}}</div>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item :label="$t('m.Freeze_minutes')">
+              <el-input-number v-model="contest.freeze_minutes" :min="0" :max="10080"></el-input-number>
+              <div class="form-hint">{{$t('m.Freeze_minutes_hint')}}</div>
+            </el-form-item>
+          </el-col>
           <el-col :span="24">
             <el-form-item :label="$t('m.Allowed_IP_Ranges')">
               <div v-for="(range, index) in contest.allowed_ip_ranges" :key="index">
@@ -165,6 +177,8 @@
           participant_group_ids: [],
           shuffle_problems: false,
           team_mode: false,
+          show_failed_case: false,
+          freeze_minutes: 0,
           allowed_ip_ranges: [{
             value: ''
           }]
