@@ -177,6 +177,24 @@ export default {
       }
     })
   },
+  // Exam access code from the printed sheet (ROADMAP ACT-6)
+  checkContestAccessCode (contestID, code) {
+    return ajax('contest/access_code', 'post', {
+      data: {
+        contest_id: contestID,
+        code
+      }
+    })
+  },
+  // One of the 3 result codes of the exam sheet (ROADMAP ACT-6b)
+  checkExamResultCode (contestID, code) {
+    return ajax('contest/exam_code', 'post', {
+      data: {
+        contest_id: contestID,
+        code
+      }
+    })
+  },
   getContestAnnouncementList (contestId) {
     return ajax('contest/announcement', 'get', {
       params: {
@@ -298,6 +316,12 @@ function ajax (url, method, options) {
     }).then(res => {
       // API正常返回(status=20x), 是否错误通过有无error判断
       if (res.data.error !== null) {
+        if (res.data.error === 'exam-code-required') {
+          // Exam during the contest: ContestDetail asks for the result code named by index
+          window.dispatchEvent(new window.CustomEvent('exam-code-required', {detail: {index: res.data.data.index}}))
+          reject(res)
+          return
+        }
         Vue.prototype.$error(res.data.data)
         reject(res)
         // 若后端返回为登录，则为session失效，应退出当前登录用户
@@ -306,7 +330,7 @@ function ajax (url, method, options) {
           if (window.location.pathname !== '/setting/security') {
             window.location.href = '/setting/security'
           }
-        } else if (res.data.data.startsWith('Please login')) {
+        } else if (typeof res.data.data === 'string' && res.data.data.startsWith('Please login')) {
           // Also "Please login again with your two-factor code" (tfa-required)
           store.dispatch('changeModalStatus', {'mode': 'login', 'visible': true})
         }

@@ -48,6 +48,13 @@
           </template>
         </el-table-column>
         <el-table-column
+          label="Activity type"
+          width="130">
+          <template slot-scope="scope">
+            <el-tag type="gray">{{scope.row.kind}}</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column
           label="Status"
           width="130">
           <template slot-scope="scope">
@@ -77,6 +84,8 @@
             <icon-btn name="Problem" icon="list-ol" @click.native="goContestProblemList(scope.row.id)"></icon-btn>
             <icon-btn name="Announcement" icon="info-circle"
                       @click.native="goContestAnnouncement(scope.row.id)"></icon-btn>
+            <icon-btn v-if="scope.row.kind === 'exam'" icon="print" name="Print exam sheets"
+                      @click.native="printSheets(scope.row.id)"></icon-btn>
             <icon-btn icon="download" name="Download Accepted Submissions"
                       @click.native="openDownloadOptions(scope.row.id)"></icon-btn>
           </div>
@@ -164,6 +173,22 @@
       },
       goContestProblemList (contestId) {
         this.$router.push({name: 'contest-problem-list', params: {contestId}})
+      },
+      // Exam sheets: one page per student with the access and result codes (ROADMAP ACT-6)
+      printSheets (contestId) {
+        // Open the window now: browsers block window.open after the request returns
+        let win = window.open('', '_blank')
+        api.printActivitySheets(contestId).then(res => {
+          if (win) {
+            win.document.open()
+            win.document.write(res.data.data.html)
+            win.document.close()
+          }
+        }, () => {
+          if (win) {
+            win.close()
+          }
+        })
       },
       handleVisibleSwitch (row) {
         api.editContest(row)

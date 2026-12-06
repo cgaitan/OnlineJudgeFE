@@ -60,6 +60,28 @@
               </el-switch>
             </el-form-item>
           </el-col>
+          <el-col :span="8">
+            <el-form-item :label="$t('m.Activity_type')" required>
+              <el-select v-model="contest.kind" style="width: 100%">
+                <el-option :label="$t('m.Activity_contest')" value="contest"></el-option>
+                <el-option :label="$t('m.Activity_workshop')" value="workshop"></el-option>
+                <el-option :label="$t('m.Activity_exam')" value="exam"></el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="16">
+            <el-form-item :label="$t('m.Participant_groups')">
+              <el-select v-model="contest.participant_group_ids" multiple style="width: 100%">
+                <el-option v-for="group in groupOptions" :key="group.id" :label="group.name" :value="group.id">
+                </el-option>
+              </el-select>
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item :label="$t('m.Shuffle_problems')">
+              <el-switch v-model="contest.shuffle_problems"></el-switch>
+            </el-form-item>
+          </el-col>
           <el-col :span="24">
             <el-form-item :label="$t('m.Allowed_IP_Ranges')">
               <div v-for="(range, index) in contest.allowed_ip_ranges" :key="index">
@@ -94,6 +116,7 @@
     data () {
       return {
         title: 'Create Contest',
+        groupOptions: [],
         disableRuleType: false,
         contest: {
           title: '',
@@ -104,6 +127,9 @@
           password: '',
           real_time_rank: true,
           visible: true,
+          kind: 'contest',
+          participant_group_ids: [],
+          shuffle_problems: false,
           allowed_ip_ranges: [{
             value: ''
           }]
@@ -121,6 +147,7 @@
           }
         }
         data.allowed_ip_ranges = ranges
+        delete data.participant_groups
         api[funcName](data).then(res => {
           this.$router.push({name: 'contest-list', query: {refresh: 'true'}})
         }).catch(() => {
@@ -137,6 +164,9 @@
       }
     },
     mounted () {
+      api.getGroupList({offset: 0, limit: 500}).then(res => {
+        this.groupOptions = res.data.data.results
+      }).catch(() => {})
       if (this.$route.name === 'edit-contest') {
         this.title = 'Edit Contest'
         this.disableRuleType = true
@@ -150,6 +180,8 @@
             ranges.push({value: ''})
           }
           data.allowed_ip_ranges = ranges
+          data.participant_group_ids = data.participant_groups || []
+          delete data.participant_groups
           this.contest = data
         }).catch(() => {
         })

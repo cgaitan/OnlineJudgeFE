@@ -7,7 +7,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dates are YYYY
 
 ### Added
 
-- **Groups** (roadmap GRP-1): admin page `src/pages/admin/views/group/Group.vue` (create and edit groups, add students and professors by username, remove members, list the practice submissions of a group's students). oj page "My groups" (`src/pages/oj/views/group/MyGroups.vue`, navbar).
+- **Activities** (roadmap ACT-1 to ACT-6b, task 0008): the navbar "Contests" is "Activities". The list has an activity-type filter and a badge per kind (contest, workshop, exam). Exams ask for the access code from the printed sheet before showing problems (`src/store/modules/contest.js`, `src/pages/oj/views/contest/ContestDetail.vue`). During a running exam, opening results asks for one of the 3 result codes ("exam-code-required", handled in `src/pages/oj/api.js`).
+- **Activity admin form**: kind, participant groups and "different problem order per student" in `src/pages/admin/views/contest/Contest.vue`. The list shows the kind and an "Print exam sheets" button for exams (`src/pages/admin/views/contest/ContestList.vue`, `printActivitySheets` in `src/pages/admin/api.js`).
+- **Groups** (roadmap GRP-1) (roadmap GRP-1): admin page `src/pages/admin/views/group/Group.vue` (create and edit groups, add students and professors by username, remove members, list the practice submissions of a group's students). oj page "My groups" (`src/pages/oj/views/group/MyGroups.vue`, navbar).
 - **Problem banks** (GRP-3): the problem list has a bank selector ("Public repository" or one group bank), a Bank column, and "Copy to bank" (`src/pages/admin/views/problem/ProblemList.vue`).
 - **Import into a bank** (GRP-4): the QDUOJ import panel chooses the target bank.
 - **AI prompt for problem packages**: a link on the import page to `static/problem-package-prompt.md`.
@@ -15,6 +17,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dates are YYYY
 
 ### Changed
 
+- Workshops and exams show no ranking to students; the rank tab is for their professors only (ROADMAP ACT-3).
 - Import and export panels: "(beta)" removed; panel titles translated (`src/i18n/admin/`).
 
 ### Removed

@@ -2,7 +2,7 @@
   <Row type="flex">
     <Col :span="24">
     <Panel id="contest-card" shadow>
-      <div slot="title">{{query.rule_type === '' ? this.$i18n.t('m.All') : query.rule_type}} {{$t('m.Contests')}}</div>
+      <div slot="title">{{query.rule_type === '' ? this.$i18n.t('m.All') : query.rule_type}} {{$t('m.Activities')}}</div>
       <div slot="extra">
         <ul class="filter">
           <li>
@@ -14,6 +14,19 @@
                 <Dropdown-item name="">{{$t('m.All')}}</Dropdown-item>
                 <Dropdown-item name="OI">{{$t('m.OI')}}</Dropdown-item>
                 <Dropdown-item name="ACM">{{$t('m.ACM')}}</Dropdown-item>
+              </Dropdown-menu>
+            </Dropdown>
+          </li>
+          <li>
+            <Dropdown @on-click="onKindChange">
+              <span>{{query.kind === '' ? $t('m.Activity_type') : query.kind === 'exam' ? $t('m.Activity_exam') : query.kind === 'workshop' ? $t('m.Activity_workshop') : $t('m.Activity_contest')}}
+                <Icon type="arrow-down-b"></Icon>
+              </span>
+              <Dropdown-menu slot="list">
+                <Dropdown-item name="">{{$t('m.All')}}</Dropdown-item>
+                <Dropdown-item name="contest">{{$t('m.Activity_contest')}}</Dropdown-item>
+                <Dropdown-item name="workshop">{{$t('m.Activity_workshop')}}</Dropdown-item>
+                <Dropdown-item name="exam">{{$t('m.Activity_exam')}}</Dropdown-item>
               </Dropdown-menu>
             </Dropdown>
           </li>
@@ -64,6 +77,9 @@
                   {{contest.rule_type}}
                 </Button>
               </li>
+              <li>
+                <Tag>{{contest.kind === 'exam' ? $t('m.Activity_exam') : contest.kind === 'workshop' ? $t('m.Activity_workshop') : $t('m.Activity_contest')}}</Tag>
+              </li>
             </ul>
             </Col>
             <Col :span="4" style="text-align: center">
@@ -100,7 +116,8 @@
         query: {
           status: '',
           keyword: '',
-          rule_type: ''
+          rule_type: '',
+          kind: ''
         },
         limit: limit,
         total: 0,
@@ -126,6 +143,7 @@
         let route = this.$route.query
         this.query.status = route.status || ''
         this.query.rule_type = route.rule_type || ''
+        this.query.kind = route.kind || ''
         this.query.keyword = route.keyword || ''
         this.page = parseInt(route.page) || 1
         this.limit = parseInt(route.limit) || 10
@@ -150,6 +168,11 @@
       },
       onRuleChange (rule) {
         this.query.rule_type = rule
+        this.page = 1
+        this.changeRoute()
+      },
+      onKindChange (kind) {
+        this.query.kind = kind
         this.page = 1
         this.changeRoute()
       },

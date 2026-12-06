@@ -21,9 +21,15 @@
               <div v-html="contest.description" class="markdown-body"></div>
               <div v-if="passwordFormVisible" class="contest-password">
                 <Input v-model="contestPassword" type="password"
-                       placeholder="contest password" class="contest-password-input"
+                       :placeholder="contestNeedsAccessCode ? $t('m.Access_code') : 'contest password'"
+                       class="contest-password-input"
                        @on-enter="checkPassword"/>
                 <Button type="info" @click="checkPassword">Enter</Button>
+              </div>
+              <div v-if="examCodeIndex" class="contest-password">
+                <span>{{$t('m.Result_code_prompt')}} {{examCodeIndex}}</span>
+                <Input v-model="examCode" class="contest-password-input" @on-enter="checkExamCode"/>
+                <Button type="info" @click="checkExamCode">Enter</Button>
               </div>
             </Panel>
             <Table :columns="columns" :data="contest_table" disabled-hover style="margin-bottom: 40px;"></Table>
@@ -58,7 +64,7 @@
           {{$t('m.Submissions')}}
         </VerticalMenu-item>
 
-        <VerticalMenu-item v-if="OIContestRealTimePermission"
+        <VerticalMenu-item v-if="showRanking"
                            :disabled="contestMenuDisabled"
                            :route="{name: 'contest-rank', params: {contestID: contestID}}">
           <Icon type="stats-bars"></Icon>
@@ -93,6 +99,8 @@
         btnLoading: false,
         contestID: '',
         contestPassword: '',
+        examCodeIndex: 0,
+        examCode: '',
         columns: [
           {
             title: this.$i18n.t('m.StartAt'),
@@ -128,6 +136,7 @@
       }
     },
     mounted () {
+      window.addEventListener('exam-code-required', this.onExamCodeRequired)
       this.contestID = this.$route.params.contestID
       this.route_name = this.$route.name
       this.$store.dispatch('getContest').then(res => {
@@ -143,6 +152,18 @@
     },
     methods: {
       ...mapActions(['changeDomTitle']),
+      onExamCodeRequired (event) {
+        this.examCodeIndex = event.detail.index
+      },
+      checkExamCode () {
+        if (this.examCode === '') {
+          return
+        }
+        // The submission list reloads with the page once the code is accepted
+        api.checkExamResultCode(this.contestID, this.examCode).then(() => {
+          window.location.reload()
+        }, () => {})
+      },
       handleRoute (route) {
         this.$router.push(route)
       },
@@ -152,7 +173,10 @@
           return
         }
         this.btnLoading = true
-        api.checkContestPassword(this.contestID, this.contestPassword).then((res) => {
+        let request = this.contestNeedsAccessCode
+          ? api.checkContestAccessCode(this.contestID, this.contestPassword)
+          : api.checkContestPassword(this.contestID, this.contestPassword)
+        request.then((res) => {
           this.$success('Succeeded')
           this.$store.commit(types.CONTEST_ACCESS, {access: true})
           this.btnLoading = false
@@ -170,12 +194,16 @@
       }),
       ...mapGetters(
         ['contestMenuDisabled', 'contestRuleType', 'contestStatus', 'countdown', 'isContestAdmin',
-          'OIContestRealTimePermission', 'passwordFormVisible']
+          'OIContestRealTimePermission', 'passwordFormVisible', 'contestNeedsAccessCode', 'contestHasScoreboard']
       ),
       countdownColor () {
         if (this.contestStatus) {
           return CONTEST_STATUS_REVERSE[this.contestStatus].color
         }
+      },
+      // Workshops and exams: only the activity's admins see the ranking (ROADMAP ACT-3)
+      showRanking () {
+        return this.isContestAdmin || (this.OIContestRealTimePermission && this.contestHasScoreboard)
       },
       showAdminHelper () {
         return this.isContestAdmin && this.contestRuleType === 'ACM'
@@ -189,6 +217,7 @@
       }
     },
     beforeDestroy () {
+      window.removeEventListener('exam-code-required', this.onExamCodeRequired)
       clearInterval(this.timer)
       this.$store.commit(types.CLEAR_CONTEST)
     }

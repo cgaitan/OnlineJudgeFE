@@ -221,6 +221,13 @@ export default {
       params
     })
   },
+  printActivitySheets (contestId) {
+    return ajax('admin/activity/print_sheets', 'post', {
+      data: {
+        contest_id: contestId
+      }
+    })
+  },
   getGroupList (params) {
     return ajax('admin/group', 'get', {
       params

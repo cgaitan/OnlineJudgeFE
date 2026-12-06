@@ -42,12 +42,21 @@ const getters = {
   contestRuleType: (state) => {
     return state.contest.rule_type || null
   },
+  // Exams: the access code from the printed sheet opens the activity (ROADMAP ACT-6)
+  contestNeedsAccessCode: (state) => {
+    return state.contest.kind === 'exam'
+  },
+  // Workshops and exams have no scoreboard for students (ROADMAP ACT-3)
+  contestHasScoreboard: (state) => {
+    return !['exam', 'workshop'].includes(state.contest.kind)
+  },
   isContestAdmin: (state, getters, _, rootGetters) => {
     return rootGetters.isAuthenticated &&
       (state.contest.created_by.id === rootGetters.user.id || rootGetters.user.admin_type === USER_TYPE.SUPER_ADMIN)
   },
   contestMenuDisabled: (state, getters) => {
     if (getters.isContestAdmin) return false
+    if (getters.contestNeedsAccessCode) return !state.access
     if (state.contest.contest_type === CONTEST_TYPE.PUBLIC) {
       return getters.contestStatus === CONTEST_STATUS.NOT_START
     }
@@ -68,7 +77,8 @@ const getters = {
     return !rootGetters.isAuthenticated
   },
   passwordFormVisible: (state, getters) => {
-    return state.contest.contest_type !== CONTEST_TYPE.PUBLIC && !state.access && !getters.isContestAdmin
+    return (state.contest.contest_type !== CONTEST_TYPE.PUBLIC || getters.contestNeedsAccessCode) &&
+      !state.access && !getters.isContestAdmin
   },
   contestStartTime: (state) => {
     return moment(state.contest.start_time)
@@ -141,7 +151,7 @@ const actions = {
         let contest = res.data.data
         commit(types.CHANGE_CONTEST, {contest: contest})
         commit(types.NOW, {now: moment(contest.now)})
-        if (contest.contest_type === CONTEST_TYPE.PRIVATE) {
+        if (contest.contest_type === CONTEST_TYPE.PRIVATE || contest.kind === 'exam') {
           dispatch('getContestAccess')
         }
       }, err => {

@@ -12,7 +12,7 @@
       </Menu-item>
       <Menu-item name="/contest">
         <Icon type="trophy"></Icon>
-        {{$t('m.Contests')}}
+        {{$t('m.Activities')}}
       </Menu-item>
       <Menu-item name="/status">
         <Icon type="ios-pulse-strong"></Icon>
