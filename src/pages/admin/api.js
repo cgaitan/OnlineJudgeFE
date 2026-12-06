@@ -297,6 +297,25 @@ export default {
       data
     })
   },
+  // Points per group (PTS-1/PTS-2): the professor's table, practice problems, students and redemptions
+  getGroupPoints (groupId) {
+    return ajax('admin/points/group', 'get', {params: {group_id: groupId}})
+  },
+  saveGroupPointRules (groupId, rules) {
+    return ajax('admin/points/rules', 'post', {data: {group_id: groupId, rules}})
+  },
+  addGroupPractice (groupId, problemId, pointsOverride) {
+    return ajax('admin/points/practice', 'post', {data: {group_id: groupId, problem_id: problemId, points_override: pointsOverride}})
+  },
+  removeGroupPractice (groupId, problemId) {
+    return ajax('admin/points/practice', 'delete', {params: {group_id: groupId, problem_id: problemId}})
+  },
+  redeemPoints (groupId, username, amount, note) {
+    return ajax('admin/points/redeem', 'post', {data: {group_id: groupId, username, amount, note}})
+  },
+  getPointsLedger (params) {
+    return ajax('admin/points/ledger', 'get', {params})
+  },
   removeGroupMember (groupId, userId) {
     return ajax('admin/group/member', 'delete', {
       params: {

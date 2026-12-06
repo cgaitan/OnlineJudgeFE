@@ -20,6 +20,7 @@
         <el-table-column width="170" align="center">
           <template slot-scope="{row}">
             <el-button size="mini" @click.stop="select(row)">{{$t('m.Group_Manage')}}</el-button>
+            <el-button size="mini" @click.stop="$router.push({name: 'group-points', query: {group_id: row.id}})">{{$t('m.Group_Points')}}</el-button>
             <el-button size="mini" icon="el-icon-edit" @click.stop="openEdit(row)"></el-button>
           </template>
         </el-table-column>

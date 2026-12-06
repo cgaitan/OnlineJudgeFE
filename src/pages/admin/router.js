@@ -2,7 +2,7 @@ import Vue from 'vue'
 import VueRouter from 'vue-router'
 // 引入 view 组件
 import { Announcement, Conf, Contest, ContestList, Home, JudgeServer, Login,
-  Problem, ProblemList, User, PruneTestCase, Dashboard, ProblemImportOrExport, AuditLog, Group,
+  Problem, ProblemList, User, PruneTestCase, Dashboard, ProblemImportOrExport, AuditLog, Group, GroupPoints,
   ContestIpReport } from './views'
 Vue.use(VueRouter)
 
@@ -59,6 +59,11 @@ export default new VueRouter({
           path: '/group',
           name: 'group',
           component: Group
+        },
+        {
+          path: '/group/points',
+          name: 'group-points',
+          component: GroupPoints
         },
         {
           path: '/problems',

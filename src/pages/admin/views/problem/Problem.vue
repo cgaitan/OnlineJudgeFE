@@ -234,6 +234,19 @@
                 :label="$t('m.Output')">
               </el-table-column>
               <el-table-column
+                :label="$t('m.Points_Price')"
+                width="160">
+                <template slot-scope="scope">
+                  <el-input-number
+                    size="small"
+                    :min="0"
+                    :max="1000"
+                    :value="priceOf(scope.row)"
+                    @change="value => setPrice(scope.row, value)">
+                  </el-input-number>
+                </template>
+              </el-table-column>
+              <el-table-column
                 prop="score"
                 :label="$t('m.Score')">
                 <template slot-scope="scope">
@@ -326,6 +339,7 @@
           difficulty: 'Low',
           visible: true,
           share_submission: false,
+          buyable_cases: {},
           tags: [],
           languages: [],
           template: {},
@@ -409,6 +423,19 @@
       }
     },
     methods: {
+      // Hints (PTS-2): the price of a test case, 0 = not for sale
+      priceOf (row) {
+        return (this.problem.buyable_cases || {})[row.input_name] || 0
+      },
+      setPrice (row, value) {
+        let prices = Object.assign({}, this.problem.buyable_cases || {})
+        if (value > 0) {
+          prices[row.input_name] = value
+        } else {
+          delete prices[row.input_name]
+        }
+        this.$set(this.problem, 'buyable_cases', prices)
+      },
       switchSpj () {
         if (this.testCaseUploaded) {
           this.$confirm('If you change problem judge method, you need to re-upload test cases', 'Warning', {

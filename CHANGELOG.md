@@ -7,6 +7,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Dates are YYYY
 
 ### Added
 
+- **Points** (roadmap PTS-1 and PTS-2, task 0010): points are per group. A student earns them with the first Accepted of a practice problem of the group (the group's table per difficulty, or an override per problem), and sees the balance of each group at `/points` (the user menu shows the total).
+  - **Professor** (`src/pages/admin/views/group/GroupPoints.vue`, the "Points" button of each group): the table per difficulty, the practice problems, each student's balance, earned and spent, and redemptions: a bonus for a quiz or exam with a required reason, never more than the student's balance.
+  - **Hints** (`src/pages/oj/components/Hints.vue`, practice problems only): buy a test case marked for sale with the points of one group; the price is set per test case in the admin problem form.
 - **Contest operations** (roadmap OPS-1 to OPS-4, task 0009):
   - **Clarifications** in the activity page (`src/pages/oj/views/contest/ContestDetail.vue`): a "Clarifications" menu item with an unread badge, a question form, answers marked public or private, polling every 20 s. The activity's admins answer in the same panel and can publish a question with its answer for everybody.
   - **Teams** (team mode, contests only): the team name and members show on the activity page; the admin contest form has the team mode switch and a team editor (`src/pages/admin/views/contest/Contest.vue`).

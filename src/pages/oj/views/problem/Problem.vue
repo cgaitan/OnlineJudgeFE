@@ -41,6 +41,9 @@
             </Card>
           </div>
 
+          <!-- Hints (PTS-2): practice problems only, never inside an activity -->
+          <Hints v-if="!contestID && problem.id" :problem-id="problem.id"></Hints>
+
           <div v-if="problem.source">
             <p class="title">{{$t('m.Source')}}</p>
             <p class="content">{{problem.source}}</p>
@@ -203,6 +206,7 @@
   import {mapGetters, mapActions} from 'vuex'
   import {types} from '../../../../store'
   import CodeMirror from '@oj/components/CodeMirror.vue'
+  import Hints from '@oj/components/Hints.vue'
   import storage from '@/utils/storage'
   import {FormMixin} from '@oj/components/mixins'
   import {JUDGE_STATUS, CONTEST_STATUS, buildProblemCodeKey} from '@/utils/constants'
@@ -215,7 +219,8 @@
   export default {
     name: 'Problem',
     components: {
-      CodeMirror
+      CodeMirror,
+      Hints
     },
     mixins: [FormMixin],
     data () {

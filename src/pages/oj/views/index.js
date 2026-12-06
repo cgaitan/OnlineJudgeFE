@@ -15,6 +15,7 @@ const ACMRank = () => import(/* webpackChunkName: "userRank" */ '@oj/views/rank/
 const OIRank = () => import(/* webpackChunkName: "userRank" */ '@oj/views/rank/OIRank.vue')
 
 const MyGroups = () => import(/* webpackChunkName: "group" */ '@oj/views/group/MyGroups.vue')
+const Points = () => import(/* webpackChunkName: "points" */ '@oj/views/points/Points.vue')
 
 const ApplyResetPassword = () => import(/* webpackChunkName: "password" */ '@oj/views/user/ApplyResetPassword.vue')
 const ResetPassword = () => import(/* webpackChunkName: "password" */ '@oj/views/user/ResetPassword.vue')
@@ -25,7 +26,7 @@ export {
   Home, NotFound, Announcements,
   Logout, UserHome, About, FAQ,
   ProblemList, Problem,
-  ACMRank, OIRank, MyGroups,
+  ACMRank, OIRank, MyGroups, Points,
   SubmissionList, SubmissionDetails,
   ApplyResetPassword, ResetPassword
 }

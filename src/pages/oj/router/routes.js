@@ -7,6 +7,7 @@ import {
   FAQ,
   Home,
   MyGroups,
+  Points,
   Logout,
   NotFound,
   OIRank,
@@ -119,6 +120,12 @@ export default [
     path: '/groups',
     meta: {title: 'My Groups'},
     component: MyGroups
+  },
+  {
+    name: 'points',
+    path: '/points',
+    meta: {title: 'My Points'},
+    component: Points
   },
   {
     name: 'acm-rank',

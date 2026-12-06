@@ -14,8 +14,9 @@ import Login from './general/Login.vue'
 import Home from './Home.vue'
 import ProblemImportOrExport from './problem/ImportAndExport.vue'
 import Group from './group/Group.vue'
+import GroupPoints from './group/GroupPoints.vue'
 
 export {
   Announcement, User, Conf, JudgeServer, Problem, ProblemList, Contest,
-  ContestList, Login, Home, PruneTestCase, Dashboard, ProblemImportOrExport, AuditLog, Group, ContestIpReport
+  ContestList, Login, Home, PruneTestCase, Dashboard, ProblemImportOrExport, AuditLog, Group, GroupPoints, ContestIpReport
 }

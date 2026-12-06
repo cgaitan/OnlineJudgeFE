@@ -81,6 +81,7 @@
             <Dropdown-menu slot="list">
               <Dropdown-item name="/user-home">{{$t('m.MyHome')}}</Dropdown-item>
               <Dropdown-item name="/status?myself=1">{{$t('m.MySubmissions')}}</Dropdown-item>
+              <Dropdown-item name="/points">{{$t('m.Points_Menu', {balance: pointsBalance})}}</Dropdown-item>
               <Dropdown-item name="/setting/profile">{{$t('m.Settings')}}</Dropdown-item>
               <Dropdown-item v-if="isAdminRole" name="/admin">{{$t('m.Management')}}</Dropdown-item>
               <Dropdown-item divided name="/logout">{{$t('m.Logout')}}</Dropdown-item>
@@ -117,8 +118,23 @@
       login,
       register
     },
+    data () {
+      return {
+        pointsBalance: 0
+      }
+    },
+    watch: {
+      isAuthenticated (value) {
+        if (value) this.loadPoints()
+      },
+      // The balance changes when a problem is solved: refresh it on each navigation
+      '$route' () {
+        if (this.isAuthenticated) this.loadPoints()
+      }
+    },
     mounted () {
       this.getProfile()
+      if (this.isAuthenticated) this.loadPoints()
     },
     methods: {
       ...mapActions(['getProfile', 'changeModalStatus']),
@@ -137,6 +153,12 @@
             this.$store.commit(types.CHANGE_PROFILE, {profile: res.data.data})
           })
         }
+      },
+      loadPoints () {
+        // Total over the groups where the user is a student (each group has its own points)
+        api.getPoints({limit: 1}).then(res => {
+          this.pointsBalance = res.data.data.groups.reduce((sum, group) => sum + group.balance, 0)
+        }).catch(() => {})
       },
       handleBtnClick (mode) {
         this.changeModalStatus({

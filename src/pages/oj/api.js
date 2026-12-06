@@ -195,6 +195,18 @@ export default {
       }
     })
   },
+  // Points (PTS-1/PTS-2): balances per group and the user's own history. params: offset, limit, group_id
+  getPoints (params) {
+    return ajax('points', 'get', {params})
+  },
+  // Hints of a practice problem: buyable test cases, prices, unlocked content
+  getHints (problemID) {
+    return ajax('points/hints', 'get', {params: {problem_id: problemID}})
+  },
+  // Buy one test case of a practice problem with the points of one group
+  buyHint (problemID, groupID, inputName) {
+    return ajax('points/hint', 'post', {data: {problem_id: problemID, group_id: groupID, input_name: inputName}})
+  },
   // Clarifications (roadmap OPS-1). Polling: pass the server_time of the last call as since
   getClarifications (contestID, since) {
     return ajax('contest/clarifications', 'get', {
